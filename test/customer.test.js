@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { NEEDS_CARDS, NEEDS_QUESTIONS, RETENTION_DAYS, answerText, buildIcs, daysLeft, dcgTranscript, fitPatchFromNeeds, formatPhone, formatPostal, listName, needsProgress, needsWithFit, profileIssues, purgeExpired, sampleCustomers, searchCustomers, toggleChoice, transcriptText, validPostal } from '../src/customer.js';
+import { NEEDS_CARDS, NEEDS_QUESTIONS, RETENTION_DAYS, answerText, recapEmail, buildIcs, daysLeft, dcgTranscript, fitPatchFromNeeds, formatPhone, formatPostal, listName, needsProgress, needsWithFit, profileIssues, purgeExpired, sampleCustomers, searchCustomers, toggleChoice, transcriptText, validPostal } from '../src/customer.js';
 import { emptyPlan, normalizePlan, openCustomer, planHasContent, saveCustomer } from '../src/plan.js';
 
 const DAY = 86400000;
@@ -156,4 +156,32 @@ test('older saves with only a first name still open, and the name moves into the
   assert.equal(old.status, 'Open');
   assert.ok(planHasContent(old));
   assert.ok(!planHasContent(emptyPlan()));
+});
+
+test('product search finds customers by model, group, cover or VSN; date range narrows by last change', () => {
+  const day = (d) => new Date(`2026-11-${d}T12:00:00`).getTime();
+  const list = [
+    { id: 'a', savedAt: day(10), profile: { first: 'Ann' }, lines: [{ modelName: 'Trouper', modelCode: '724', styleCode: '10X', coverCode: 'D185553', rms: ['10X724 D185553'] }] },
+    { id: 'b', savedAt: day(26), profile: { first: 'Bo' }, lines: [{ modelName: 'Paxton', modelCode: '663', styleCode: '', coverCode: '', rms: [] }] },
+  ];
+  assert.deepEqual(searchCustomers(list, 'trouper', 'All', { mode: 'product' }).map((e) => e.id), ['a']);
+  assert.deepEqual(searchCustomers(list, 'D185553', 'All', { mode: 'product' }).map((e) => e.id), ['a']);
+  assert.deepEqual(searchCustomers(list, 'ann', 'All', { mode: 'product' }).map((e) => e.id), [], 'product search does not match names');
+  assert.deepEqual(searchCustomers(list, '', 'All', { from: '2026-11-20' }).map((e) => e.id), ['b']);
+  assert.deepEqual(searchCustomers(list, '', 'All', { to: '2026-11-10' }).map((e) => e.id), ['a']);
+});
+
+test('the recap email goes to the customer with their note, or a plain list when there is no note', () => {
+  assert.equal(recapEmail({ profile: {} }), '');
+  const link = recapEmail({ profile: { first: 'Levi', email: 'levi@example.com' }, lines: [{ modelName: 'Trouper', qty: 1 }] });
+  assert.match(link, /^mailto:levi%40example\.com\?subject=/);
+  assert.match(decodeURIComponent(link), /Hi Levi, thanks for coming in[\s\S]*• Trouper/);
+  assert.match(decodeURIComponent(recapEmail({ profile: { email: 'a@b.ca' } }, 'See you Friday')), /body=See you Friday$/);
+});
+
+test('photos shrink to 1600 px on the long side and keep their shape; small photos are not enlarged', async () => {
+  const { fitSize } = await import('../src/photos.js');
+  assert.deepEqual(fitSize(4032, 3024), { width: 1600, height: 1200 });
+  assert.deepEqual(fitSize(3024, 4032), { width: 1200, height: 1600 });
+  assert.deepEqual(fitSize(800, 600), { width: 800, height: 600 });
 });

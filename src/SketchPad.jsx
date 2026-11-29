@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Grid, Marker, Pencil, Eraser, Plus, Redo2 as Redo, Trash2 as Trash, Undo2 as Undo } from './icons.jsx';
+import { Grid, Marker, Pencil, Eraser, Plus, Scan, X, Redo2 as Redo, Trash2 as Trash, Undo2 as Undo } from './icons.jsx';
 import { COLOURS, MAX_PAGES, PAGE, addPage, addPoint, commit, deletePage, drawStroke, emptyBook, emptyHistory, inkedPages, inputAction, loadBook, newStroke, pressureOf, redo, saveBook, toPage, undo } from './sketch.js';
 
 const SIZES = [['S', 1.6], ['M', 2.6], ['L', 4.2]];
@@ -21,6 +21,16 @@ export function SketchPad({ customerId, onInked = () => {} }) {
   const [pencilSeen, setPencilSeen] = useState(false);
   const pencilRef = useRef(false); // read during a gesture, before React has re-rendered
   const [confirmClear, setConfirmClear] = useState(false);
+  const [full, setFull] = useState(false);
+  // Full screen: the page fills the iPad, the rest of the app is hidden, and Escape or Done returns.
+  useEffect(() => {
+    if (!full) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event) => { if (event.key === 'Escape') setFull(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey); };
+  }, [full]);
   const frame = useRef(null);
   const baseRef = useRef(null);
   const liveRef = useRef(null);
@@ -140,7 +150,7 @@ export function SketchPad({ customerId, onInked = () => {} }) {
   const clearPage = () => { apply((b, h) => commit(b, h, [])); setConfirmClear(false); };
   const fingerOn = fingerDraw === 'on' || (fingerDraw === 'auto' && !pencilSeen);
 
-  return <section className="sketch" aria-label="Sketch pad">
+  return <section className={`sketch ${full ? 'is-full' : ''}`} aria-label="Sketch pad" role={full ? 'dialog' : undefined} aria-modal={full || undefined}>
     <div className="sketch-tools" role="toolbar" aria-label="Drawing tools">
       <div className="sketch-group" role="group" aria-label="Tool">{['pen', 'marker', 'eraser'].map((name) => { const Icon = TOOL_ICON[name]; return <button key={name} type="button" className={`sketch-btn ${tool === name ? 'on' : ''}`} aria-pressed={tool === name} onClick={() => setTool(name)}><Icon size={20} /><span>{TOOL_NAME[name]}</span></button>; })}</div>
       <div className="sketch-group" role="group" aria-label="Colour">{COLOURS.map(([value, name]) => <button key={value} type="button" className={`sketch-swatch ${color === value ? 'on' : ''}`} aria-pressed={color === value} aria-label={name} disabled={tool === 'eraser'} onClick={() => setColor(value)}><i style={{ background: value }} /></button>)}</div>
@@ -149,6 +159,7 @@ export function SketchPad({ customerId, onInked = () => {} }) {
         <button type="button" className="sketch-btn" onClick={() => apply(undo)} disabled={!history.past.length} aria-label="Undo"><Undo size={20} /></button>
         <button type="button" className="sketch-btn" onClick={() => apply(redo)} disabled={!history.future.length} aria-label="Redo"><Redo size={20} /></button>
         <button type="button" className={`sketch-btn ${book.grid ? 'on' : ''}`} aria-pressed={book.grid} onClick={() => setBook({ ...book, grid: !book.grid })}><Grid size={20} /><span>Grid</span></button>
+        <button type="button" className="sketch-btn sketch-full-btn" onClick={() => setFull(!full)}>{full ? <><X size={20} /><span>Done</span></> : <><Scan size={20} /><span>Full screen</span></>}</button>
       </div>
     </div>
 

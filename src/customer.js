@@ -66,18 +66,39 @@ export function purgeExpired(list = [], now = Date.now(), days = RETENTION_DAYS)
 /** Whole days left before a saved customer is deleted (0 means today). */
 export const daysLeft = (entry, now = Date.now(), days = RETENTION_DAYS) => Math.max(0, Math.ceil(((entry?.savedAt || now) + days * DAY - now) / DAY));
 
-/** Search saved customers the way DCG's Recent Comfort Guides does: name or phone digits, plus status. */
-export function searchCustomers(list = [], query = '', status = 'All') {
+/** The product words in a saved customer's selections: model name and number, group, cover and VSN. */
+const productText = (entry) => (entry.lines || []).map((line) => [line.modelName, line.modelCode, line.styleCode, line.coverCode, line.coverName, ...(line.rms || [])].filter(Boolean).join(' ')).join(' ').toLowerCase();
+
+/**
+ * Search saved customers the way DCG's Recent Comfort Guides does. mode 'customer': name or phone digits.
+ * mode 'product': model name or number, group, cover or VSN in their selections. Status and a date range (YYYY-MM-DD,
+ * inclusive, by last change) narrow either search.
+ */
+export function searchCustomers(list = [], query = '', status = 'All', { mode = 'customer', from = '', to = '' } = {}) {
   const words = text(query).toLowerCase().split(/\s+/).filter(Boolean);
   const digits = phoneDigits(query);
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(from) ? new Date(`${from}T00:00:00`).getTime() : -Infinity;
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(to) ? new Date(`${to}T23:59:59.999`).getTime() : Infinity;
   return list.filter((entry) => {
     if (status !== 'All' && (entry.status || 'Open') !== status) return false;
+    if (entry.savedAt && (entry.savedAt < start || entry.savedAt > end)) return false;
     if (!words.length) return true;
+    if (mode === 'product') { const haystack = productText(entry); return words.every((word) => haystack.includes(word)); }
     const profile = entry.profile || {};
     const haystack = `${profile.first || entry.customer || ''} ${profile.last || ''}`.toLowerCase();
     if (digits.length >= 3 && [profile.phone, profile.altPhone].some((phone) => phoneDigits(phone).includes(digits))) return true;
     return words.every((word) => haystack.includes(word));
   });
+}
+
+/** A mailto link with the customer's note and selections, so the rep can email a recap from the iPad's Mail app. */
+export function recapEmail(plan = {}, customerNote = '') {
+  const email = text(plan.profile?.email);
+  if (!email) return '';
+  const first = text(plan.profile?.first) || text(plan.customer);
+  const lines = (plan.lines || []).map((line) => `• ${line.modelName || line.title}${line.coverName ? `, in ${line.coverName}` : ''}${line.qty > 1 ? ` x${line.qty}` : ''}`);
+  const body = [text(customerNote) || `${first ? `Hi ${first}, t` : 'T'}hanks for coming in. Here is what we looked at.`, ...(lines.length && !text(customerNote) ? ['', ...lines] : [])].join('\n');
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Your La-Z-Boy visit')}&body=${encodeURIComponent(body)}`;
 }
 
 // ---------------------------------------------------------------- needs, in DCG's order
@@ -90,9 +111,9 @@ export const NEEDS_CARDS = [
   { key: 'want', title: 'What they want', questions: [
     { key: 'addReplace', label: 'What are you looking to add or replace?', kind: 'multi', other: true, options: ['Recliner', 'Chair', 'Sofa', 'Loveseat', 'Sectional', 'Dining', 'Home Office', 'Bedroom'] },
     { key: 'important', label: "What's most important to you?", kind: 'multi', other: true, options: ['Comfort: Firm', 'Comfort: Plush', 'Back Pain Relief', 'Availability/In-stock'] },
-    { key: 'seenLiked', label: 'What have you seen that you liked while shopping?', kind: 'text' },
+    { key: 'seenLiked', label: 'What have you seen that you liked while shopping?', kind: 'text', photos: true },
     { key: 'style', label: 'What are your style preferences?', kind: 'multi', other: true, options: ['Clean Lines', 'Overstuffed'] },
-    { key: 'keeping', label: 'What are you keeping in your room that you love?', kind: 'text' },
+    { key: 'keeping', label: 'What are you keeping in your room that you love?', kind: 'text', photos: true },
     { key: 'reclining', label: 'Reclining or Non-Reclining?', kind: 'one', options: ['Reclining', 'Non-Reclining'] },
     { key: 'material', label: 'Leather or Fabric?', kind: 'one', options: ['Leather', 'Fabric'] },
     { key: 'colours', label: 'What color(s) would you like for your new piece?', kind: 'multi', other: true, options: ['Rust/Orange', 'Red', 'Cream/Ivory', 'Yellow/Gold', 'Black', 'Grey', 'Tan/Taupe', 'Brown', 'Blue/Teal', 'Purple', 'Green'] },
@@ -210,7 +231,7 @@ export function dcgTranscript(plan = {}, fit = null) {
       ['Email', text(profile.email)], ['Opts in to promotional email', profile.promo], ['Street Address Line 1', text(profile.address1)], ['Street Address Line 2', text(profile.address2)],
       ['City', text(profile.city)], ['Province (DCG: State)', profile.address1 || profile.city ? province : ''], ['Postal Code (DCG: Zip Code)', formatPostal(profile.postal)],
     ] },
-    ...NEEDS_CARDS.map((card) => ({ key: card.key, title: card.title, rows: card.questions.map((question) => [question.label, answerText(question, needs[question.key])]) })),
+    ...NEEDS_CARDS.map((card) => ({ key: card.key, title: card.title, rows: card.questions.map((question) => { const photos = question.photos ? Number(plan.photoCounts?.[question.key]) || 0 : 0; const answer = answerText(question, needs[question.key]); return [question.label, [answer, photos ? `${photos} photo${photos === 1 ? '' : 's'} on the iPad` : ''].filter(Boolean).join(' · ')]; }) })),
     { key: 'selections', title: 'Customer Selections', rows: [
       ...(plan.lines || []).map((line, index) => [`${index + 1}. ${line.modelName || line.title}`, [
         line.styleCode && `Group ${line.styleCode}`, line.modelCode && `Style ${line.modelCode}`, line.coverCode && `Cover ${line.coverCode}`, line.rms?.[0] && `VSN ${line.rms[0]}`,

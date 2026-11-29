@@ -1,10 +1,16 @@
-/* Customer workspace (DCG-style) and the Apple Pencil sketch pad. Brand palette only: navy, forest, cream, claret. */
+/* Customer workspace (DCG-style) and the Apple Pencil sketch pad. Brand palette only: navy, forest, cream, claret.
+   Spacing steps by the golden ratio (1.618) from a 16 px base. Type steps by 1.25 from 17 px (Apple's iPad body size):
+   1.618 jumps too fast for several heading levels (16, 26, 42). */
+:root {
+  --s-xs: 6px; --s-s: 10px; --s-m: 16px; --s-l: 26px; --s-xl: 42px; --s-xxl: 68px;
+  --t-small: 14px; --t-body: 17px; --t-h3: 21px; --t-h2: 27px; --t-h1: 33px;
+}
 
 .customer-page { max-width: 1240px; margin: 0 auto; }
-.cw-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.cw-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-m); margin-bottom: var(--s-l); flex-wrap: wrap; }
 .cw-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .cw-avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--brand-navy); color: #fff; font: 700 22px/1 var(--font-display, Georgia, serif); flex: none; }
-.cw-id h1 { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: 30px; line-height: 1.15; color: var(--navy-text); letter-spacing: -.3px; }
+.cw-id h1 { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: var(--t-h1); line-height: 1.15; color: var(--navy-text); letter-spacing: -.3px; }
 .cw-id p { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 15px; color: var(--muted); }
 .cw-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-forest); flex: none; }
 .cw-dot.s-sold { background: var(--brand-navy); }
@@ -12,7 +18,7 @@
 .cw-top-actions { display: flex; gap: 10px; }
 .cw-top-actions button { min-height: 48px; padding: 0 18px; font-size: 16px; }
 
-.cw-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.cw-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s-l); align-items: start; }
 .cw-nav { position: sticky; top: calc(67px + 20px); display: grid; gap: 4px; padding: 8px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
 .cw-nav-item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 600 16px/1.2 var(--font-body, Arial, sans-serif); text-align: left; cursor: pointer; }
 .cw-nav-item svg { color: var(--brand-navy); flex: none; }
@@ -23,13 +29,13 @@
 .cw-nav-item.on b { background: rgba(255,255,255,.2); color: #fff; }
 @media (hover:hover) and (pointer:fine) { .cw-nav-item:not(.on):hover { background: var(--brand-cream-60, #f0eee6); } }
 
-.cw-section { display: grid; gap: 16px; min-width: 0; }
+.cw-section { display: grid; gap: var(--s-m); min-width: 0; }
 .cw-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
-.cw-head h2 { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: 26px; color: var(--navy-text); }
+.cw-head h2 { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: var(--t-h2); color: var(--navy-text); }
 .cw-head .primary-button { min-height: 48px; padding: 0 18px; font-size: 16px; }
-.cw-card { padding: 20px 22px; display: grid; gap: 16px; }
-.cw-card h3, .cw-deal h3, .cw-note h3 { margin: 0; font-size: 18px; color: var(--navy-text); }
-.cw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.cw-card { padding: var(--s-l); display: grid; gap: var(--s-m); }
+.cw-card h3, .cw-deal h3, .cw-note h3 { margin: 0; font-size: var(--t-h3); color: var(--navy-text); }
+.cw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-m) var(--s-l); }
 .cw-grid .cw-wide { grid-column: 1 / -1; }
 .cw-grid.cw-pair { gap: 12px; }
 .customer-page .form-field { display: grid; gap: 6px; }
@@ -51,19 +57,19 @@
 .cw-progress > span { display: block; height: 8px; border-radius: 4px; background: var(--brand-cream); overflow: hidden; }
 .cw-progress i { display: block; height: 100%; background: var(--brand-forest); border-radius: 4px; transition: width .2s; }
 .cw-needs { overflow: hidden; }
-.cw-needs-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 0 20px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.cw-needs-head strong { flex: 1; font-size: 18px; color: var(--navy-text); }
+.cw-needs-head { display: flex; align-items: center; gap: var(--s-s); width: 100%; min-height: 68px; padding: 0 var(--s-l); border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cw-needs-head strong { flex: 1; font-size: var(--t-h3); color: var(--navy-text); }
 .cw-needs-head span { font-size: 15px; color: var(--muted); }
 .cw-needs-head svg { transition: transform .2s; color: var(--brand-navy); }
 .cw-needs.open .cw-needs-head svg { transform: rotate(180deg); }
-.cw-needs-body { display: grid; gap: 22px; padding: 4px 20px 22px; border-top: 1px solid var(--line); padding-top: 18px; }
+.cw-needs-body { display: grid; gap: var(--s-l); padding: var(--s-l); border-top: 1px solid var(--line); }
 .cw-q { display: grid; gap: 10px; }
 .cw-q-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: var(--ink); }
 .cw-q-label small { font-weight: 400; color: var(--muted); font-size: 14px; }
 .cw-from { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--brand-sky-40, #e0f3f7); color: var(--brand-navy); }
 .cw-q input, .cw-q textarea { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid rgba(0, 51, 73, .22); border-radius: 12px; background: #fff; font: 17px/1.3 var(--font-body, Arial, sans-serif); color: var(--ink); }
 .cw-q textarea { padding: 12px 14px; min-height: 96px; }
-.cw-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.cw-chips { display: flex; flex-wrap: wrap; gap: var(--s-s); }
 .cw-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 18px; border: 1px solid rgba(0, 51, 73, .22); border-radius: 999px; background: #fff; color: var(--ink); font: 600 16px/1 var(--font-body, Arial, sans-serif); cursor: pointer; }
 .cw-chip.on { background: var(--brand-navy); border-color: var(--brand-navy); color: #fff; }
 .cw-chips .cw-other { width: 200px; min-height: 48px; border-radius: 999px; padding: 0 18px; }
@@ -73,12 +79,12 @@
 .plan-vsn span { font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
 .plan-vsn code { font-size: 15px; color: var(--navy-text); word-break: break-all; }
 .plan-prices { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: 12px; margin-top: 10px; }
-.cw-deal { padding: 20px 22px; display: grid; gap: 16px; }
+.cw-deal { padding: var(--s-l); display: grid; gap: var(--s-m); }
 .cw-switch { display: flex; align-items: center; gap: 12px; min-height: 50px; font-size: 16px; font-weight: 600; cursor: pointer; }
 .cw-switch input { width: 26px; height: 26px; accent-color: var(--brand-navy); }
 
 /* Notes */
-.cw-note { padding: 20px 22px; display: grid; gap: 12px; }
+.cw-note { padding: var(--s-l); display: grid; gap: var(--s-m); }
 .cw-note-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .cw-note-head small { font-size: 14px; color: var(--muted); }
 .cw-note-head .back-button { min-height: 44px; }
@@ -133,7 +139,7 @@
 .rail { overflow-y: auto; padding-bottom: 12px; }
 
 /* ---------------------------------------------------------------- sketch pad */
-.sketch { display: grid; gap: 12px; }
+.sketch { display: grid; gap: var(--s-s); }
 .sketch-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
 .sketch-group { display: flex; align-items: center; gap: 4px; padding-right: 10px; border-right: 1px solid var(--line); }
 .sketch-group:last-child { border-right: 0; }
@@ -165,9 +171,37 @@
 .rep-sketches h2 { margin: 0; }
 .rep-sketches img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; break-inside: avoid; }
 
+/* Photos on DCG's photo questions */
+.cw-q-text { display: grid; gap: 10px; }
+.cw-photos { display: flex; flex-wrap: wrap; gap: var(--s-s); }
+.cw-photo { width: 104px; height: 104px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-secondary); cursor: pointer; }
+.cw-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cw-photo-add { display: grid; place-content: center; justify-items: center; gap: 4px; color: var(--brand-navy); font: 600 15px var(--font-body, Arial, sans-serif); border-style: dashed; border-color: rgba(0, 51, 73, .35); background: #fff; }
+.cw-photo-large { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; }
+.cw-mode { margin-bottom: var(--s-m); }
+.cw-recent-filters { display: flex; align-items: flex-end; gap: var(--s-s); flex-wrap: wrap; margin-bottom: var(--s-m); }
+.cw-recent-filters .form-field { display: grid; gap: 6px; }
+.cw-recent-filters .form-field > span { font-size: 14px; font-weight: 600; }
+.cw-recent-filters input { min-height: 48px; padding: 0 12px; border: 1px solid rgba(0, 51, 73, .22); border-radius: 12px; font-size: 17px; background: #fff; }
+.cw-top-actions a.back-button { text-decoration: none; min-height: 48px; padding: 0 18px; font-size: 16px; display: inline-flex; align-items: center; }
+
+/* Sketch pad: section list shrinks to icons so the page gets the width. */
+.cw-layout.cw-compact { grid-template-columns: 76px minmax(0, 1fr); }
+.cw-compact .cw-nav { padding: 6px; }
+.cw-compact .cw-nav-item { justify-content: center; padding: 0; min-height: 56px; }
+.cw-compact .cw-nav-item span, .cw-compact .cw-nav-item b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Sketch pad full screen: the page fills the screen at its 3:2 shape, tools above, pages below. */
+.sketch.is-full { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s-s); padding: max(var(--s-s), env(safe-area-inset-top)) max(var(--s-m), env(safe-area-inset-right)) max(var(--s-s), env(safe-area-inset-bottom)) max(var(--s-m), env(safe-area-inset-left)); background: var(--wash, #f6f6f6); }
+.sketch.is-full .sketch-frame { align-self: center; justify-self: center; width: min(100%, calc((100dvh - 170px) * 1.5)); }
+.sketch.is-full .sketch-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.sketch-full-btn { background: var(--brand-cream); }
+.sketch.is-full .sketch-full-btn { background: var(--brand-navy); color: #fff; }
+
 /* Narrow screens: sections become a scrolling row above the content. */
 @media (max-width: 900px) {
-  .cw-layout { grid-template-columns: minmax(0, 1fr); }
+  .cw-layout, .cw-layout.cw-compact { grid-template-columns: minmax(0, 1fr); }
+  .cw-compact .cw-nav-item span { position: static; width: auto; height: auto; clip: auto; }
   .cw-nav { position: static; display: flex; overflow-x: auto; scrollbar-width: none; }
   .cw-nav-item { flex: none; }
 }
@@ -182,6 +216,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
+  .app .sketch.is-full { background: #1c1c1e; }
+  .app .cw-photo-add, .app .cw-recent-filters input { background: #2c2c2e; color: #f2f2f7; }
   .app .cw-nav, .app .cw-progress, .app .sketch-tools, .app .cw-recent-open, .app .cw-recent-search, .app .cw-dcg dd button, .app .cw-chip:not(.on), .app .sketch-page:not(.on) { background: #2c2c2e; color: var(--ink); border-color: rgba(230,226,213,.18); }
   .app .customer-page .form-field input, .app .customer-page .form-field select, .app .customer-page textarea, .app .cw-q input, .app .cw-q textarea { background: #1c1c1e; color: #f2f2f7; border-color: rgba(230,226,213,.24); }
   .app .cw-nav-item { color: #f2f2f7; }

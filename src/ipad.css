@@ -38,6 +38,19 @@
 
 /* Landscape iPad (about 1024 to 1376 wide): use the width instead of leaving a band of blank space. */
 @media (hover: none) and (pointer: coarse) and (min-width: 1000px) {
-  .main-content { padding-left: 28px; padding-right: 28px; }
+  .main-content { padding-left: var(--s-l); padding-right: var(--s-l); }
   .module-page { max-width: none; }
+}
+
+/* Golden-ratio spacing on touch tablets: page margins, card padding and gaps step 10, 16, 26, 42 (tokens in customer.css). */
+@media (hover: none) and (pointer: coarse) and (min-width: 801px) {
+  .main-content { padding-top: calc(67px + var(--s-l)); padding-bottom: var(--s-xl); }
+  .module-intro { margin-bottom: var(--s-l); }
+  .module-intro h1 { font-size: var(--t-h1); }
+  .support-grid, .index-grid, .index-launcher, .plan-lines, .knowledge-cards { gap: var(--s-m); }
+  .support-card, .plan-line, .plan-addmore, .plan-sets, .fabric-card-head { padding: var(--s-l); }
+  .wizard-body { padding: var(--s-l); }
+  .panel-heading { padding: var(--s-l) var(--s-l) 0; }
+  .wizard-footer { padding: var(--s-m) var(--s-l); }
+  .panel-heading h2 { font-size: var(--t-h2); }
 }

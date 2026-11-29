@@ -77,7 +77,7 @@ export function addLine(plan, line) {
 const plainObject = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : null);
 
 /** A blank customer plan: no contact details, no needs, no lines. */
-export const emptyPlan = () => ({ id: '', customer: '', lines: [], layout: null, profile: emptyProfile(), needs: {}, deal: emptyDeal(), notes: emptyNotes(), nextStep: emptyNextStep(), status: 'Open', fit: null, sketchPages: 0 });
+export const emptyPlan = () => ({ id: '', customer: '', lines: [], layout: null, profile: emptyProfile(), needs: {}, deal: emptyDeal(), notes: emptyNotes(), nextStep: emptyNextStep(), status: 'Open', fit: null, sketchPages: 0, photoCounts: {} });
 
 /** Any saved or half-formed plan, made whole. Older saves (lines and a first name only) keep working. */
 export function normalizePlan(saved) {
@@ -89,7 +89,7 @@ export function normalizePlan(saved) {
     id: saved.id ? String(saved.id) : '', customer: String(saved.customer || profile.first || ''), lines: saved.lines.filter((line) => line && line.id),
     layout: validLayout(saved.layout) ? saved.layout : null, profile, needs: plainObject(saved.needs) || {}, deal: { ...base.deal, ...(plainObject(saved.deal) || {}) },
     notes: { ...base.notes, ...(plainObject(saved.notes) || {}) }, nextStep: { ...base.nextStep, ...(plainObject(saved.nextStep) || {}) },
-    status: STATUSES.includes(saved.status) ? saved.status : 'Open', fit: plainObject(saved.fit), sketchPages: Number(saved.sketchPages) || 0, ...(saved.sample ? { sample: true } : {}),
+    status: STATUSES.includes(saved.status) ? saved.status : 'Open', fit: plainObject(saved.fit), sketchPages: Number(saved.sketchPages) || 0, photoCounts: plainObject(saved.photoCounts) || {}, ...(saved.sample ? { sample: true } : {}),
   };
 }
 

@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Armchair, ArrowRight, Calendar, Check, ChevronDown, ClipboardCheck, Copy, FileText, Marker, MessageSquareText, Plus, Search, Trash2 as Trash, User, Users } from './icons.jsx';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Armchair, ArrowRight, Calendar, Check, ChevronDown, ClipboardCheck, Copy, FileText, Marker, MessageSquareText, Plus, Search, Trash2 as Trash, User, Users, X } from './icons.jsx';
+import { MAX_PHOTOS, loadPhotos, savePhotos, sharePhotos, shrinkPhoto } from './photos.js';
 import { Sheet } from './Sheet.jsx';
 import { SelectionsSection } from './PlanWorkspace.jsx';
 import { SketchPad } from './SketchPad.jsx';
@@ -7,7 +8,7 @@ import { BuildReport } from './BuildReport.jsx';
 import { NOTE_LIMIT, buildPlanNotes, customerLabel } from './plan.js';
 import {
   NEEDS_CARDS, PROVINCES, RETENTION_DAYS, STATUSES, buildIcs, daysLeft, dcgTranscript, fitPatchFromNeeds, formatPhone, formatPostal,
-  isAnswered, listName, needsProgress, needsWithFit, profileIssues, searchCustomers, toggleChoice, transcriptText,
+  isAnswered, listName, needsProgress, needsWithFit, profileIssues, recapEmail, searchCustomers, toggleChoice, transcriptText,
 } from './customer.js';
 
 export const CUSTOMER_SECTIONS = [
@@ -67,11 +68,40 @@ function CustomerSection({ plan, setPlan }) {
 
 // ---------------------------------------------------------------- Needs (DCG "Discovering My Guest's Needs")
 
-function Question({ question, value, fromFit, onChange }) {
+/** Photos for a DCG photo question: take one with the camera or pick from the library, view, remove, or share to add to DCG. */
+function PhotoStrip({ customerId, question, onCount }) {
+  const [photos, setPhotos] = useState([]);
+  const [viewing, setViewing] = useState(-1);
+  const [busy, setBusy] = useState(false);
+  const input = useRef(null);
+  const countRef = useRef(onCount);
+  countRef.current = onCount;
+  useEffect(() => { let cancelled = false; loadPhotos(customerId, question.key).then((list) => { if (!cancelled) setPhotos(list); }); return () => { cancelled = true; }; }, [customerId, question.key]);
+  const store = (next) => { setPhotos(next); savePhotos(customerId, question.key, next); countRef.current(next.length); };
+  const add = async (files) => {
+    setBusy(true);
+    const room = MAX_PHOTOS - photos.length;
+    const shrunk = [];
+    for (const file of [...files].slice(0, room)) { try { shrunk.push(await shrinkPhoto(file)); } catch { /* skip anything that is not an image */ } }
+    if (shrunk.length) store([...photos, ...shrunk]);
+    setBusy(false);
+  };
+  return <div className="cw-photos">
+    {photos.map((src, index) => <button key={index} type="button" className="cw-photo" onClick={() => setViewing(index)} aria-label={`Photo ${index + 1}, open`}><img src={src} alt="" /></button>)}
+    {photos.length < MAX_PHOTOS && <button type="button" className="cw-photo cw-photo-add" disabled={busy} onClick={() => input.current?.click()}><Plus size={22} /><span>{busy ? 'Adding…' : 'Photo'}</span></button>}
+    <input ref={input} type="file" accept="image/*" multiple hidden onChange={(event) => { add(event.target.files || []); event.target.value = ''; }} />
+    <Sheet open={viewing >= 0} onClose={() => setViewing(-1)} title={`Photo ${viewing + 1} of ${photos.length}`} wide footer={<>
+      <button type="button" className="back-button" onClick={() => { store(photos.filter((_, index) => index !== viewing)); setViewing(-1); }}><Trash size={18} /> Remove</button>
+      {typeof navigator !== 'undefined' && navigator.share && <button type="button" className="primary-button" onClick={() => sharePhotos([photos[viewing]], question.label).catch(() => {})}>Share or save</button>}
+    </>}>{viewing >= 0 && <img className="cw-photo-large" src={photos[viewing]} alt={`Photo ${viewing + 1}`} />}</Sheet>
+  </div>;
+}
+
+function Question({ question, value, fromFit, onChange, customerId, onPhotoCount }) {
   const answered = isAnswered(question, value);
   if (question.kind === 'text') {
     const Tag = question.long ? 'textarea' : 'input';
-    return <label className={`cw-q ${answered ? 'done' : ''}`}><span className="cw-q-label">{question.label}{fromFit && <em className="cw-from">From Fit</em>}</span><Tag value={value || ''} rows={question.long ? 3 : undefined} maxLength={question.long ? 600 : 160} onChange={(event) => onChange(event.target.value)} /></label>;
+    return <div className={`cw-q ${answered ? 'done' : ''}`}><label className="cw-q-text"><span className="cw-q-label">{question.label}{fromFit && <em className="cw-from">From Fit</em>}</span><Tag value={value || ''} rows={question.long ? 3 : undefined} maxLength={question.long ? 600 : 160} onChange={(event) => onChange(event.target.value)} /></label>{question.photos && <PhotoStrip customerId={customerId} question={question} onCount={onPhotoCount} />}</div>;
   }
   const picked = (option) => (question.kind === 'multi' ? (value?.picks || []).includes(option) : value?.pick === option);
   const otherText = value?.other || '';
@@ -98,7 +128,7 @@ function NeedsSection({ plan, setPlan, fit, onFitPatch, onOpenTab }) {
     <p className="cw-tip">Fill these in while they sit and browse. Answers from Fit are already here, and what matters for fit flows back into Fit.</p>
     {NEEDS_CARDS.map((card) => { const done = card.questions.filter((question) => isAnswered(question, needs[question.key])).length; const isOpen = Boolean(open[card.key]); return <section key={card.key} className={`card cw-needs ${isOpen ? 'open' : ''}`}>
       <button type="button" className="cw-needs-head" aria-expanded={isOpen} onClick={() => setOpen((current) => ({ ...current, [card.key]: !isOpen }))}><strong>{card.title}</strong><span>{done} of {card.questions.length}</span><ChevronDown size={20} /></button>
-      {isOpen && <div className="cw-needs-body">{card.questions.map((question) => <Question key={question.key} question={question} value={needs[question.key]} fromFit={fromFit.includes(question.key)} onChange={(value) => change(question.key, value)} />)}</div>}
+      {isOpen && <div className="cw-needs-body">{card.questions.map((question) => <Question key={question.key} question={question} value={needs[question.key]} fromFit={fromFit.includes(question.key)} onChange={(value) => change(question.key, value)} customerId={plan.id} onPhotoCount={(count) => setPlan((current) => ({ ...current, photoCounts: { ...(current.photoCounts || {}), [question.key]: count } }))} />)}</div>}
     </section>; })}
   </div>;
 }
@@ -172,10 +202,15 @@ function DcgSection({ plan, fit, onCopy }) {
 export function RecentCustomers({ open, onClose, saved, currentId, onOpen, onDelete, onSamples, hasSamples }) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('All');
+  const [mode, setMode] = useState('customer');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [confirm, setConfirm] = useState('');
-  const results = useMemo(() => searchCustomers(saved, query, status), [saved, query, status]);
+  const results = useMemo(() => searchCustomers(saved, query, status, { mode, from, to }), [saved, query, status, mode, from, to]);
   return <Sheet open={open} onClose={onClose} title="Recent customers" wide footer={<div className="cw-recent-foot"><small>Saved on this iPad for {RETENTION_DAYS} days after the last change.</small><button type="button" className="back-button" onClick={onSamples}>{hasSamples ? 'Remove demo customers' : 'Add demo customers'}</button></div>}>
-    <div className="cw-recent-search"><Search size={19} /><input type="search" placeholder="Name or phone" value={query} autoComplete="off" onChange={(event) => setQuery(event.target.value)} aria-label="Search customers by name or phone" /></div>
+    <div className="cw-seg cw-mode" role="radiogroup" aria-label="Search by">{[['customer', 'Customer search'], ['product', 'Product search']].map(([value, label]) => <button key={value} type="button" role="radio" aria-checked={mode === value} className={mode === value ? 'on' : ''} onClick={() => setMode(value)}>{label}</button>)}</div>
+    <div className="cw-recent-search"><Search size={19} /><input type="search" placeholder={mode === 'product' ? 'Model, group, cover or VSN' : 'Name or phone'} value={query} autoComplete="off" onChange={(event) => setQuery(event.target.value)} aria-label={mode === 'product' ? 'Search by model, group, cover or VSN' : 'Search customers by name or phone'} /></div>
+    <div className="cw-recent-filters"><label className="form-field"><span>From</span><input type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} /></label><label className="form-field"><span>To</span><input type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} /></label>{(from || to) && <button type="button" className="back-button" onClick={() => { setFrom(''); setTo(''); }}>Any date</button>}</div>
     <div className="cw-seg" role="radiogroup" aria-label="Status">{['All', ...STATUSES].map((value) => <button key={value} type="button" role="radio" aria-checked={status === value} className={status === value ? 'on' : ''} onClick={() => setStatus(value)}>{value}</button>)}</div>
     {!results.length ? <p className="empty-state">{saved.length ? 'No customer matches.' : 'No saved customers yet. Customers save on their own as soon as you type a name or add a selection.'}</p>
       : <ul className="cw-recent">{results.map((entry) => { const info = customerLabel(entry); const current = entry.id === currentId; return <li key={entry.id} className={current ? 'current' : ''}>
@@ -204,9 +239,9 @@ export function CustomerWorkspace({ catalog, plan, setPlan, fit, fitAnswers, onF
   return <section className="customer-page">
     <header className="cw-top">
       <div className="cw-id"><span className="cw-avatar" aria-hidden="true">{name ? name[0].toUpperCase() : <User size={22} />}</span><div><h1>{name || 'New customer'}</h1><p><span className={`cw-dot s-${plan.status.toLowerCase()}`} aria-hidden="true" />{plan.status}{plan.nextStep?.date ? ` · Next: ${plan.nextStep.what || 'follow up'} ${new Date(`${plan.nextStep.date}T12:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}` : ''}</p></div></div>
-      {!customerView && <div className="cw-top-actions"><button type="button" className="back-button" onClick={onRecent}><Users size={18} /> Recent</button><button type="button" className="primary-button" onClick={onNewCustomer}><Plus size={18} /> New customer</button></div>}
+      {!customerView && <div className="cw-top-actions">{recapEmail(plan, plan.notes?.customer) && <a className="back-button" href={recapEmail(plan, plan.notes?.customer)}>Email recap</a>}<button type="button" className="back-button" onClick={onRecent}><Users size={18} /> Recent</button><button type="button" className="primary-button" onClick={onNewCustomer}><Plus size={18} /> New customer</button></div>}
     </header>
-    <div className="cw-layout">
+    <div className={`cw-layout ${active === 'sketch' ? 'cw-compact' : ''}`}>
       <nav className="cw-nav" aria-label="Customer sections">{sections.map(([key, label, Icon]) => <button key={key} type="button" className={`cw-nav-item ${active === key ? 'on' : ''}`} aria-current={active === key ? 'page' : undefined} onClick={() => setSection(key)}><Icon size={20} /><span>{label}</span>{counts[key] ? <b>{counts[key]}</b> : null}</button>)}</nav>
       <div className="cw-body">
         {active === 'customer' && <CustomerSection plan={plan} setPlan={setPlan} />}

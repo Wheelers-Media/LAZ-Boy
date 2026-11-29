@@ -21,6 +21,7 @@ import { CustomerWorkspace, RecentCustomers } from './CustomerWorkspace.jsx';
 import { addLine, deleteCustomer, emptyPlan, lineFromLead, loadPlan, normalizePlan, openCustomer, planHasContent, saveCustomer, savePlan } from './plan.js';
 import { listName, purgeExpired, sampleCustomers } from './customer.js';
 import { deleteBooks } from './sketch.js';
+import { deletePhotos } from './photos.js';
 import { SkuBuilderWorkspace } from './SkuBuilderWorkspace.jsx';
 import { ColorTonesContext, SwatchIndexContext } from './CoverPicker.jsx';
 import { FabricsCareWorkspace } from './FabricsCareWorkspace.jsx';
@@ -92,7 +93,7 @@ function App() {
   // Saved customers: purged of anything older than the retention window when the app opens, sketches included.
   const [savedCustomers, setSavedCustomers] = useState(() => {
     const { list, removed } = purgeExpired(readSaved('customers', []).filter((entry) => entry && Array.isArray(entry.lines)));
-    if (removed) { const kept = new Set(list.map((entry) => entry.id)); deleteBooks(readSaved('customers', []).filter((entry) => entry && !kept.has(entry.id)).map((entry) => entry.id)); }
+    if (removed) { const kept = new Set(list.map((entry) => entry.id)); const gone = readSaved('customers', []).filter((entry) => entry && !kept.has(entry.id)).map((entry) => entry.id); deleteBooks(gone); deletePhotos(gone); }
     return list;
   });
   useEffect(() => { writeSaved('customers', savedCustomers); }, [savedCustomers]);
@@ -248,7 +249,7 @@ function App() {
   const keepCurrent = () => { if (planHasContent(planRef.current)) setSavedCustomers((list) => saveCustomer(list, planRef.current).list); };
   const newCustomer = () => { keepCurrent(); switchTo(emptyPlan()); setCustomerSection('customer'); setActiveTab('Customer'); notify('New customer started. The last one is in Recent.'); };
   const openSavedCustomer = (id) => { keepCurrent(); const next = openCustomer(savedCustomers, id); if (next) { switchTo(next); setRecentOpen(false); setActiveTab('Customer'); notify(`${listName(next.profile, next.customer) || 'Customer'} opened`); } };
-  const deleteSavedCustomer = (entry) => { setSavedCustomers((list) => deleteCustomer(list, entry.id)); deleteBooks([entry.id]); if (entry.id === planRef.current.id) switchTo(emptyPlan()); notify(`${listName(entry.profile, entry.customer) || 'Customer'} deleted`); };
+  const deleteSavedCustomer = (entry) => { setSavedCustomers((list) => deleteCustomer(list, entry.id)); deleteBooks([entry.id]); deletePhotos([entry.id]); if (entry.id === planRef.current.id) switchTo(emptyPlan()); notify(`${listName(entry.profile, entry.customer) || 'Customer'} deleted`); };
   const hasSamples = savedCustomers.some((entry) => entry.sample);
   const toggleSamples = () => setSavedCustomers((list) => (hasSamples ? list.filter((entry) => !entry.sample) : [...sampleCustomers(), ...list.filter((entry) => !entry.sample)]));
   const customerName = listName(plan.profile, plan.customer);
