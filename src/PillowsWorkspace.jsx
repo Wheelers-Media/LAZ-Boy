@@ -67,13 +67,13 @@ export function PillowsWorkspace({ catalog, onAddToPlan, onOpenTab }) {
     <section className="card pil-block" aria-labelledby="pil-custom">
       <h2 id="pil-custom">Custom pillow styles</h2>
       <p className="pil-lead">Drawn to scale. “Pair” means two pillows come with the style. Covers: {customCaps.map((code) => <Term key={code} kind="cap" code={code}>{code}</Term>).reduce((list, node) => (list.length ? [...list, ', ', node] : [node]), [])}. Fabric only; no leather or faux leather.</p>
-      <label className="pil-fp"><input type="checkbox" checked={featherlite} onChange={(event) => setFeatherlite(event.target.checked)} /> Add <Term kind="option" code="FP">Featherlite (FP)</Term> when I add to the plan</label>
+      <label className="pil-fp"><input type="checkbox" checked={featherlite} onChange={(event) => setFeatherlite(event.target.checked)} /> Add <Term kind="option" code="FP">Featherlite (FP)</Term> when I add to selections</label>
       <div className="pil-grid">{customs.map((style) => <article key={style.styleNumber} className="pil-card">
         <PillowShape style={style} />
         <h3>{style.prefix}-{style.styleNumber.slice(3)}</h3>
         <p>{plainCategory(style)}</p>
         <p className="pil-size">{style.dims.height} × {style.dims.width} in · {isPair(style) ? 'pair' : 'single'}</p>
-        <button type="button" className="back-button" aria-label={`Add pillow ${style.styleNumber} to the plan`} onClick={() => add(style)}><Plus size={15} /> {added === style.styleNumber ? 'Added' : 'Add to plan'}</button>
+        <button type="button" className="back-button" aria-label={`Add pillow ${style.styleNumber} to selections`} onClick={() => add(style)}><Plus size={15} /> {added === style.styleNumber ? 'Added' : 'Add to selections'}</button>
       </article>)}</div>
       <p className="pil-note"><Info size={15} /> The 2025 stationary and motion catalogs list C1, F1 and FP as options on the 18″ and 20″ pillows. The 2026 Summer/Fall Motion catalog lists FP only. What C1 and F1 mean is not in the supplied data, so confirm in RMS before offering them. 08P-201 is one pillow; every other 08P style is a pair.</p>
     </section>
@@ -102,6 +102,6 @@ export function PillowsWorkspace({ catalog, onAddToPlan, onOpenTab }) {
       </dl>
       <p className="pil-note">Confirm the exact style offers each option before you promise it. Pillow options are listed per style.</p>
     </section>}
-    <p className="pil-foot"><button type="button" className="back-button" onClick={() => onOpenTab('Plan')}>Open the plan</button></p>
+    <p className="pil-foot"><button type="button" className="back-button" onClick={() => onOpenTab('Customer')}>Open selections</button></p>
   </section>;
 }

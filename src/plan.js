@@ -1,7 +1,9 @@
 // The customer plan: every piece a customer wants, collected from the Fit wizard, SKU Builder, Room Builder and the
 // Product Index, with the notes for the store system built from it. Pure functions only; nothing here reads the DOM.
-// Nothing in a plan is a price, a stock level or an order. A line is a reference to confirm in RMS.
+// The app never supplies a price, a stock level or an order. Price fields on a line are typed by the rep from RMS.
+// A line is a reference to confirm in RMS.
 import { FIT_NEEDS, getGuideStyleRows, heightInches } from './logic.js';
+import { STATUSES, emptyDeal, emptyNextStep, emptyNotes, emptyProfile, listName } from './customer.js';
 
 export const PLAN_STORAGE_KEY = 'floor-plan-v1';
 export const NOTE_LIMIT = 1000;
@@ -72,12 +74,31 @@ export function addLine(plan, line) {
   return { ...plan, lines: [...plan.lines, line], merged: false };
 }
 
+const plainObject = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : null);
+
+/** A blank customer plan: no contact details, no needs, no lines. */
+export const emptyPlan = () => ({ id: '', customer: '', lines: [], layout: null, profile: emptyProfile(), needs: {}, deal: emptyDeal(), notes: emptyNotes(), nextStep: emptyNextStep(), status: 'Open', fit: null, sketchPages: 0 });
+
+/** Any saved or half-formed plan, made whole. Older saves (lines and a first name only) keep working. */
+export function normalizePlan(saved) {
+  const base = emptyPlan();
+  if (!saved || !Array.isArray(saved.lines)) return base;
+  const profile = { ...base.profile, ...(plainObject(saved.profile) || {}) };
+  if (!profile.first && saved.customer) profile.first = String(saved.customer);
+  return {
+    id: saved.id ? String(saved.id) : '', customer: String(saved.customer || profile.first || ''), lines: saved.lines.filter((line) => line && line.id),
+    layout: validLayout(saved.layout) ? saved.layout : null, profile, needs: plainObject(saved.needs) || {}, deal: { ...base.deal, ...(plainObject(saved.deal) || {}) },
+    notes: { ...base.notes, ...(plainObject(saved.notes) || {}) }, nextStep: { ...base.nextStep, ...(plainObject(saved.nextStep) || {}) },
+    status: STATUSES.includes(saved.status) ? saved.status : 'Open', fit: plainObject(saved.fit), sketchPages: Number(saved.sketchPages) || 0, ...(saved.sample ? { sample: true } : {}),
+  };
+}
+
+/** True when the plan holds anything worth keeping: a line, a name, a phone number, a need or a note. */
+export const planHasContent = (plan) => Boolean(plan && (plan.lines?.length || plan.customer || plan.profile?.first || plan.profile?.last || plan.profile?.phone || Object.keys(plan.needs || {}).length || plan.notes?.self || plan.notes?.customer || plan.sketchPages));
+
 export function loadPlan(storage) {
-  try {
-    const saved = JSON.parse(storage?.getItem(PLAN_STORAGE_KEY) || 'null');
-    if (saved && Array.isArray(saved.lines)) return { id: saved.id ? String(saved.id) : '', customer: String(saved.customer || ''), lines: saved.lines.filter((line) => line && line.id), layout: validLayout(saved.layout) ? saved.layout : null };
-  } catch { /* storage blocked or corrupt: start empty */ }
-  return { id: '', customer: '', lines: [], layout: null };
+  try { return normalizePlan(JSON.parse(storage?.getItem(PLAN_STORAGE_KEY) || 'null')); } catch { /* storage blocked or corrupt: start empty */ }
+  return emptyPlan();
 }
 
 export function savePlan(storage, plan) {
@@ -221,14 +242,14 @@ export function restoreLine(plan, removed) {
 /** Saved customers: a list of plan snapshots the rep can come back to. Pure; the caller stores the list. */
 export function saveCustomer(list, plan, now = Date.now()) {
   const id = plan.id || `cu-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-  const entry = { id, customer: plan.customer || '', lines: plan.lines, layout: plan.layout || null, savedAt: now };
+  const entry = { ...normalizePlan({ ...plan, id }), savedAt: now };
   const rest = list.filter((item) => item.id !== id);
   return { list: [entry, ...rest].slice(0, 50), plan: { ...plan, id } };
 }
 
 export function openCustomer(list, id) {
   const entry = list.find((item) => item.id === id);
-  return entry ? { id: entry.id, customer: entry.customer, lines: entry.lines, layout: entry.layout || null } : null;
+  return entry ? normalizePlan(entry) : null;
 }
 
 export function deleteCustomer(list, id) {
@@ -237,7 +258,7 @@ export function deleteCustomer(list, id) {
 
 export function customerLabel(entry) {
   const count = (entry.lines || []).reduce((sum, line) => sum + (line.qty || 1), 0);
-  return { name: entry.customer || 'No name', count };
+  return { name: listName(entry.profile, entry.customer) || 'No name', count };
 }
 
 /**

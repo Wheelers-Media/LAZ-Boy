@@ -1,0 +1,43 @@
+/* iPad pass: touch screens at tablet width (iPad mini to iPad Pro, portrait and landscape).
+   Apple HIG: iPadOS default text is 17 pt with 11 pt the minimum (typography.md), and controls should be 44 × 44 pt
+   (accessibility.md). Desktop with a mouse is unchanged: every rule here needs a touch-only pointer. */
+@media (hover: none) and (pointer: coarse) and (min-width: 801px) {
+  /* Navigation */
+  .rail-link { min-height: 62px; gap: 5px; }
+  .rail-link span { font-size: 13px !important; }
+  .breadcrumbs { font-size: 15px; }
+  .topbar-chip, .plan-chip { min-height: 44px; font-size: 15px; padding: 0 16px; }
+
+  /* Steps and labels */
+  .stepper { height: 72px; }
+  .step-name { font-size: 15px; }
+  .step-number { width: 28px; height: 28px; font-size: 14px; }
+  .field-label { font-size: 14px; line-height: 1.4; }
+  .form-field > span { font-size: 15px; }
+  .optional { font-size: 14px; }
+
+  /* Fields: 17 px text also stops Safari zooming the page when a field gets focus. */
+  .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .app select, .app textarea { font-size: 17px; }
+  .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .app select { min-height: 48px; }
+
+  /* Buttons and chips at least 44 pt */
+  .back-button, .primary-button, .copy-button, .chip, .studio-variants button, .index-filter button, .plan-qty button { min-height: 44px; }
+  .back-button, .primary-button, .copy-button { font-size: 15px; padding-left: 16px; padding-right: 16px; }
+  .plan-qty button { min-width: 44px; }
+  .plan-remove { min-width: 44px; min-height: 44px; }
+  .term { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
+  .term-q { font-size: 13px; }
+  .studio-variants .chip, .studio-variants button { height: auto; min-height: 44px; }
+  .icon-help, .modal-close, .sheet-close, .studio-icon-btn { min-width: 44px; min-height: 44px; }
+
+  /* Reading text in cards and lists: nothing under 14 px */
+  .main-content .card p, .main-content .card li, .main-content .card dd, .main-content .card dt { font-size: max(15px, 1em); }
+  .main-content small { font-size: max(13px, .9em); }
+  .plan-type, .eyebrow { font-size: 13px !important; }
+}
+
+/* Landscape iPad (about 1024 to 1376 wide): use the width instead of leaving a band of blank space. */
+@media (hover: none) and (pointer: coarse) and (min-width: 1000px) {
+  .main-content { padding-left: 28px; padding-right: 28px; }
+  .module-page { max-width: none; }
+}

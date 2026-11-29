@@ -1,4 +1,5 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { loadBook, pageToImage } from './sketch.js';
 import { Copy, Printer } from './icons.jsx';
 import { SwatchIndexContext } from './CoverPicker.jsx';
 import { swatchImageFor } from './logic.js';
@@ -34,12 +35,24 @@ function RoomLayout({ layout }) {
   </section>;
 }
 
+/** The customer's sketch pages, drawn on white so they print cleanly. Empty pages are left out. */
+function Sketches({ customerId }) {
+  const [images, setImages] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    loadBook(customerId).then((book) => { if (!cancelled) setImages(book.pages.filter((page) => page.strokes.length).map((page) => pageToImage(page, { grid: book.grid, scale: 1 }))); });
+    return () => { cancelled = true; };
+  }, [customerId]);
+  if (!images.length) return null;
+  return <section className="rep-sketches card" aria-label="Sketches"><h2>Sketches</h2>{images.map((src, index) => <img key={index} src={src} alt={`Sketch page ${index + 1}`} />)}</section>;
+}
+
 export function BuildReport({ catalog, plan, fit, onClose, onCopy }) {
   const report = useMemo(() => buildFullReport(catalog, plan, fit), [catalog, plan, fit]);
   const text = useMemo(() => reportText(report), [report]);
   return <section className="module-page build-report" aria-label="Full build report">
     <div className="rep-actions no-print">
-      <button type="button" className="back-button" onClick={onClose}>‹ Back to plan</button>
+      <button type="button" className="back-button" onClick={onClose}>‹ Back to customer</button>
       <button type="button" className="back-button" onClick={() => onCopy(text, 'Report')}><Copy size={15} /> Copy report</button>
       <button type="button" className="primary-button" onClick={() => window.print()}><Printer size={15} /> Print or save PDF</button>
     </div>
@@ -48,6 +61,7 @@ export function BuildReport({ catalog, plan, fit, onClose, onCopy }) {
       <p>{report.customer ? `${report.customer} · ` : ''}{report.count} {report.count === 1 ? 'item' : 'items'}{report.covers.covers.length ? ` · ${report.covers.covers.length} ${report.covers.covers.length === 1 ? 'cover' : 'covers'}` : ''}</p>
     </header>
     <RoomLayout layout={report.layout} />
+    <Sketches customerId={plan.id} />
     {report.open.length > 0 && <div className="rep-open"><strong>Still open</strong><ul>{report.open.map((item) => <li key={item}>{item}</li>)}</ul></div>}
     {report.covers.mixed && <p className="plan-callout">This build uses {report.covers.covers.length} different covers ({report.covers.covers.join(', ')}). Check they belong together before you quote.</p>}
     <nav className="rep-index no-print" aria-label="Pieces">{report.lines.map((line) => <a key={line.id} href={`#rep-${line.id}`}>{line.number}. {line.heading}</a>)}</nav>

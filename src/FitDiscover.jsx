@@ -95,7 +95,7 @@ function MatchCard({ onAddToPlan, match, weight, inches, sitLog, onLogSit, onInd
     {weight && !match.capacityKnown && <p className="fitq-flag"><AlertTriangle size={14} aria-hidden="true" /> Capacity is not listed. Confirm it for {weight} lb before offering this model.</p>}
     <footer>
       <SitLogger match={match} inches={inches} onLogSit={onLogSit} />
-      <button type="button" className="back-button" onClick={() => onAddToPlan(lineFromLead({ source: 'fit', modelCode: match.code, modelName: match.name, category: match.category, sectional: Boolean(match.sectional) }))}><Plus size={15} /> Add to plan</button>
+      <button type="button" className="back-button" onClick={() => onAddToPlan(lineFromLead({ source: 'fit', modelCode: match.code, modelName: match.name, category: match.category, sectional: Boolean(match.sectional) }))}><Plus size={15} /> Add to selections</button>
       <button type="button" className="back-button" onClick={() => onIndex(match.name)}>See in Product Index</button>
       {match.sectional
         ? <button type="button" className="primary-button" onClick={() => onSectional(match.code)}>Design in Room Builder <ArrowRight size={14} /></button>
@@ -199,10 +199,10 @@ export function FitDiscover({ onAddToPlan = () => {}, catalog, research, state, 
           {results?.dimension.length > 0 && <section className="card fitq-dimension"><h3>Dimension screen · manual rocking recliners</h3><p>A screening comparison against published seat dimensions. It is not a fit confirmation.</p><ul>{results.dimension.map((item) => <li key={item.model_code}><strong>{item.model_name}</strong> · {item.dimension_comparison.tier}</li>)}</ul></section>}
         </div>
         <aside className="fitq-side">
-          {results?.matches.length > 0 && <section className="card fitq-plan"><h3><ClipboardCheck size={16} /> Customer plan</h3>
-            <p>Collect everything they want in one plan, then copy the notes for the store system.</p>
-            <button type="button" className="primary-button" onClick={() => results.matches.forEach((match) => onAddToPlan(lineFromLead({ source: 'fit', modelCode: match.code, modelName: match.name, category: match.category, sectional: Boolean(match.sectional) })))}><Plus size={15} /> Add all {results.matches.length} to plan</button>
-            <button type="button" className="back-button" onClick={() => onOpenTab('Plan')}>Open plan <ArrowRight size={14} /></button>
+          {results?.matches.length > 0 && <section className="card fitq-plan"><h3><ClipboardCheck size={16} /> Selections</h3>
+            <p>Keep everything they like with the customer, then copy it into DCG and RMS.</p>
+            <button type="button" className="primary-button" onClick={() => results.matches.forEach((match) => onAddToPlan(lineFromLead({ source: 'fit', modelCode: match.code, modelName: match.name, category: match.category, sectional: Boolean(match.sectional) })))}><Plus size={15} /> Add all {results.matches.length} to selections</button>
+            <button type="button" className="back-button" onClick={() => onOpenTab('Customer')}>Open selections <ArrowRight size={14} /></button>
           </section>}
           {results?.matches.length > 0 && <FitHandoff text={buildFitSummary({ answers, sizeName, roomName, matches: results.matches })} link={encodeFitLink(answers)} onCopy={onCopyText} />}
           <section className="card"><h3><MessageSquareText size={16} /> Greet to Discover</h3><ol>{GREET.map((line) => <li key={line}>{line}</li>)}</ol></section>

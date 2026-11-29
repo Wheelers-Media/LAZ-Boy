@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { buildPlanNotes, coverSummary, finishTheSet, lineIssues, loadPlan, makeLine, NOTE_LIMIT, pieceType, rmsEntryText, savePlan, sortedLines } from '../src/plan.js';
+import { emptyPlan, buildPlanNotes, coverSummary, finishTheSet, lineIssues, loadPlan, makeLine, NOTE_LIMIT, pieceType, rmsEntryText, savePlan, sortedLines } from '../src/plan.js';
 
 const catalog = JSON.parse(await readFile(new URL('../public/catalog_data-v2.json', import.meta.url), 'utf8'));
 catalog.style_index_2026 = JSON.parse(await readFile(new URL('../public/style-index-2026.json', import.meta.url), 'utf8'));
@@ -91,8 +91,8 @@ test('plan storage round-trips and survives blocked or corrupt storage', () => {
   const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
   savePlan(storage, { customer: 'Sarah', lines: [recliner] });
   assert.equal(loadPlan(storage).lines.length, 1);
-  assert.deepEqual(loadPlan({ getItem: () => '{bad' }), { id: '', customer: '', lines: [], layout: null });
-  assert.deepEqual(loadPlan({ getItem: () => { throw new Error('blocked'); } }), { id: '', customer: '', lines: [], layout: null });
+  assert.deepEqual(loadPlan({ getItem: () => '{bad' }), emptyPlan());
+  assert.deepEqual(loadPlan({ getItem: () => { throw new Error('blocked'); } }), emptyPlan());
   assert.doesNotThrow(() => savePlan({ setItem: () => { throw new Error('blocked'); } }, { customer: '', lines: [] }));
 });
 

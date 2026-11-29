@@ -8,7 +8,7 @@ const JOB_ICONS = { Fit: Armchair, 'Product Index': BookOpen, 'Fabrics & Care': 
 const PATH = [
   ['1', 'Find the fit', 'Ask a few questions about the person and the room.', 'Fit'],
   ['2', 'Build the code', 'Pick the cover and options. The app writes the RMS line.', 'SKU Builder'],
-  ['3', 'Plan and report', 'Collect every piece, then print one clear report.', 'Plan'],
+  ['3', 'Customer and report', 'Keep their details, needs and selections, then print one clear report.', 'Customer'],
 ];
 const JOBS = [
   ['Fit', 'Find what fits a customer', 'Answer a few questions about the person and the room. You only see products that work.'],

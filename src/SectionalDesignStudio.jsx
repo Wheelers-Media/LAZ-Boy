@@ -360,7 +360,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
   const addToPlanAll = () => {
     if (!items.length) return;
     onLayout?.(layoutSnapshot(items, room));
-    if (addedSignature === planSignature) { setNotice('Already in the plan. Open the full report to see it.'); return; }
+    if (addedSignature === planSignature) { setNotice('Already in selections. Open the full report to see it.'); return; }
     setAddedSignature(planSignature);
     if (sectionalItems.length) onAddToPlan(lineFromSectional({ swatchIndex: catalog.swatch_index, modelCode: profile.model_code, modelName: profile.model_name, family: profile.sectional_family, detail: `${sectionalItems.length} ${sectionalItems.length === 1 ? 'piece' : 'pieces'}${summary ? `, ${formatInches(summary.width)} × ${formatInches(summary.depth)}` : ''}`, pieces: sectionalItems.map((item) => item.code), pieceDetails: sectionalItems.map((item) => ({ name: item.name, code: item.code, size: item.dimensionsLabel || (item.publishedWidth ? `${item.publishedWidth} in wide` : '') })), rms: rmsRows, coverCode: [...new Set(sectionalItems.map(coverOf))].length === 1 ? coverOf(sectionalItems[0]) : '' }), `${profile.model_name} sectional`);
     freeResults.forEach((entry) => {
@@ -459,7 +459,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
           <div>{[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => <button key={angle} type="button" className={`chip ${Math.round(selectedItem.rotation) === angle ? 'on' : ''}`} onClick={() => setAngle(angle)}>{angle}°</button>)}</div>
         </div>}
         {notice && <p className="studio-notice" role="status">{notice}</p>}
-        {addedSignature && addedSignature === planSignature && <div className="studio-added" role="status"><strong>Added to the plan</strong><span>Pieces, fabrics and RMS lines are saved.</span><button type="button" className="primary-button" onClick={onReport}>Open full report</button><button type="button" className="back-button" onClick={() => setAddedSignature('')}>Keep building</button></div>}
+        {addedSignature && addedSignature === planSignature && <div className="studio-added" role="status"><strong>Added to selections</strong><span>Pieces, fabrics and RMS lines are saved.</span><button type="button" className="primary-button" onClick={onReport}>Open full report</button><button type="button" className="back-button" onClick={() => setAddedSignature('')}>Keep building</button></div>}
       </div>
       {panel && <button type="button" className="studio-scrim" aria-label="Close panel" onClick={closePanel} />}
       <aside className={`studio-drawer studio-drawer-left ${panel === 'pieces' ? 'open' : ''}`} aria-hidden={panel !== 'pieces'} aria-label="Add a piece">
@@ -531,14 +531,14 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
           <div className="studio-piece-actions"><button type="button" className="back-button" onClick={() => setCoverEditId(coverEditId === item.id ? '' : item.id)}>{coverEditId === item.id ? 'Done' : coverOf(item) ? 'Change fabric' : 'Choose fabric'}</button>{item.free && <button type="button" className="back-button" onClick={() => { setSelectedId(item.id); setPanel('customize'); }}>Finish, options</button>}</div>
           {coverEditId === item.id && <CoverPicker key={`own-${item.id}`} swatches={swatchesFor(item)} value={coverOf(item)} onChange={(code) => setCoverFor([item.id], code)} />}
         </article>; })}</div>
-        <p className="studio-order-disclaimer"><Info size={14} /> Entry preview only. Confirm style, cover, options and availability in RMS before promising it.</p><div className="studio-review-foot"><button type="button" className="primary-button" onClick={openReport}>Full report</button><button type="button" className="back-button" onClick={addToPlanAll}>Add to plan</button></div></> : <p className="studio-order-empty">Add a piece to see its RMS entry here.</p>}</div>
+        <p className="studio-order-disclaimer"><Info size={14} /> Entry preview only. Confirm style, cover, options and availability in RMS before promising it.</p><div className="studio-review-foot"><button type="button" className="primary-button" onClick={openReport}>Full report</button><button type="button" className="back-button" onClick={addToPlanAll}>Add to selections</button></div></> : <p className="studio-order-empty">Add a piece to see its RMS entry here.</p>}</div>
       </aside>
     </div>
     <nav className="studio-dockbar" aria-label="Studio actions">
       <button type="button" className={`studio-dock-btn ${panel === 'pieces' ? 'on' : ''}`} onClick={() => togglePanel('pieces')} aria-expanded={panel === 'pieces'}><Plus size={18} /><span>Pieces</span></button>
       <button type="button" className={`studio-dock-btn ${panel === 'models' ? 'on' : ''}`} onClick={() => togglePanel('models')} aria-expanded={panel === 'models'}><Armchair size={18} /><span>Models</span></button>
       <button type="button" className={`studio-dock-btn ${panel === 'review' ? 'on' : ''}`} onClick={() => togglePanel('review')} aria-expanded={panel === 'review'}><Layers3 size={18} /><span>Review{items.length ? ` · ${items.length}` : ''}</span>{items.length > 0 && !validation.valid && <i className="studio-dot" aria-label="Needs review" />}</button>
-      <button type="button" className="studio-dock-btn" disabled={!items.length} onClick={addToPlanAll}><ClipboardCheck size={18} /><span>Add to plan</span></button>
+      <button type="button" className="studio-dock-btn" disabled={!items.length} onClick={addToPlanAll}><ClipboardCheck size={18} /><span>Add to selections</span></button>
       <button type="button" className="studio-dock-btn primary" disabled={!canCopy} onClick={copy}><Copy size={18} /><span>Copy for RMS</span></button>
     </nav>
   </section>;
