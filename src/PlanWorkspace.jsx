@@ -24,7 +24,7 @@ export function NoteBlock({ title, where, text, onCopy }) {
 /** Money as the rep types it: digits and one decimal point, nothing else. The app never suggests a price. */
 const money = (value) => String(value || '').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 9);
 
-/** DCG's "Customer Selections": every piece the customer wants, the deal details the rep types in, and the RMS lines. */
+/** Customer selections: every piece the customer wants, the deal details the rep types in, and the RMS lines. */
 export function SelectionsSection({ catalog, plan, setPlan, onEdit, onAddLead, onOpenTab, onCopy, onReport, customerView = false }) {
   const lines = useMemo(() => sortedLines(plan.lines), [plan.lines]);
   const covers = useMemo(() => coverSummary(plan.lines), [plan.lines]);

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Grid, Marker, Pencil, Eraser, Plus, Scan, X, Redo2 as Redo, Trash2 as Trash, Undo2 as Undo } from './icons.jsx';
-import { COLOURS, MAX_PAGES, PAGE, addPage, addPoint, commit, deletePage, drawStroke, emptyBook, emptyHistory, inkedPages, inputAction, loadBook, newStroke, pressureOf, redo, saveBook, toPage, undo } from './sketch.js';
+import { Grid, Layers3, Marker, Pencil, Eraser, Plus, Scan, X, Redo2 as Redo, Trash2 as Trash, Undo2 as Undo } from './icons.jsx';
+import { COLOURS, MAX_PAGES, PAGE, addLayoutPage, addPage, drawLayout, addPoint, commit, deletePage, drawStroke, emptyBook, emptyHistory, inkedPages, inputAction, loadBook, newStroke, pressureOf, redo, saveBook, toPage, undo } from './sketch.js';
 
 const SIZES = [['S', 1.6], ['M', 2.6], ['L', 4.2]];
 const TOOL_ICON = { pen: Pencil, marker: Marker, eraser: Eraser };
@@ -10,7 +10,7 @@ const TOOL_NAME = { pen: 'Pen', marker: 'Marker', eraser: 'Eraser' };
  * A drawing pad for Apple Pencil. The Pencil draws the moment it touches; pressure sets the pen's width. Once a Pencil is
  * used, a resting palm leaves no marks. Pages are saved per customer on this device.
  */
-export function SketchPad({ customerId, onInked = () => {} }) {
+export function SketchPad({ customerId, onInked = () => {}, roomLayout = null, pendingLayout = null, onLayoutUsed = () => {} }) {
   const [book, setBook] = useState(emptyBook);
   const [history, setHistory] = useState(emptyHistory);
   const [loaded, setLoaded] = useState(false);
@@ -33,6 +33,7 @@ export function SketchPad({ customerId, onInked = () => {} }) {
   }, [full]);
   const frame = useRef(null);
   const baseRef = useRef(null);
+  const roomRef = useRef(null);
   const liveRef = useRef(null);
   const live = useRef(null); // { id, stroke }
   const raf = useRef(0);
@@ -65,6 +66,9 @@ export function SketchPad({ customerId, onInked = () => {} }) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const page = bookRef.current.pages[bookRef.current.page];
     page.strokes.forEach((stroke) => drawStroke(ctx, stroke, scale()));
+    // The room sits on its own layer under the ink, so the eraser never cuts it.
+    const room = roomRef.current;
+    if (room) { const roomCtx = room.getContext('2d'); roomCtx.clearRect(0, 0, room.width, room.height); if (page.layout) drawLayout(roomCtx, page.layout, scale()); }
   }, []);
 
   // Size the canvases to the frame at the screen's pixel density, and redraw when the frame changes size.
@@ -75,7 +79,7 @@ export function SketchPad({ customerId, onInked = () => {} }) {
       const ratio = Math.min(window.devicePixelRatio || 1, 3);
       const width = Math.round(element.clientWidth * ratio);
       const height = Math.round((width * PAGE.height) / PAGE.width);
-      for (const canvas of [baseRef.current, liveRef.current]) if (canvas && (canvas.width !== width || canvas.height !== height)) { canvas.width = width; canvas.height = height; }
+      for (const canvas of [roomRef.current, baseRef.current, liveRef.current]) if (canvas && (canvas.width !== width || canvas.height !== height)) { canvas.width = width; canvas.height = height; }
       redrawBase();
     };
     fit();
@@ -86,6 +90,13 @@ export function SketchPad({ customerId, onInked = () => {} }) {
   }, [redrawBase, loaded]);
 
   useEffect(() => { redrawBase(); }, [book, redrawBase]);
+
+  // A room sent from Room Builder arrives as a new page once this customer's sketches have loaded.
+  useEffect(() => {
+    if (!loaded || !pendingLayout) return;
+    setBook((current) => addLayoutPage(current, pendingLayout));
+    onLayoutUsed();
+  }, [loaded, pendingLayout]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const paintLive = () => {
     raf.current = 0;
@@ -163,16 +174,18 @@ export function SketchPad({ customerId, onInked = () => {} }) {
       </div>
     </div>
 
-    <div ref={frame} className={`sketch-frame ${book.grid ? 'grid' : ''}`}>
+    <div ref={frame} className={`sketch-frame ${book.grid && !page.layout ? 'grid' : ''}`}>
+      <canvas ref={roomRef} className="sketch-canvas" aria-hidden="true" />
       <canvas ref={baseRef} className="sketch-canvas" role="img" aria-label={`Sketch, page ${book.page + 1} of ${book.pages.length}`} />
       <canvas ref={liveRef} className="sketch-canvas sketch-live" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(event) => event.preventDefault()} />
-      {loaded && !page.strokes.length && <p className="sketch-hint" aria-hidden="true">{pencilSeen ? 'Draw with Apple Pencil. Your palm is ignored.' : 'Draw with Apple Pencil or your finger.'}</p>}
+      {loaded && !page.strokes.length && !page.layout && <p className="sketch-hint" aria-hidden="true">{pencilSeen ? 'Draw with Apple Pencil. Your palm is ignored.' : 'Draw with Apple Pencil or your finger.'}</p>}
     </div>
 
     <div className="sketch-foot">
       <div className="sketch-pages" role="tablist" aria-label="Pages">
-        {book.pages.map((item, index) => <button key={index} type="button" role="tab" aria-selected={index === book.page} className={`sketch-page ${index === book.page ? 'on' : ''}`} onClick={() => setBook({ ...book, page: index })}>Page {index + 1}</button>)}
-        {book.pages.length < MAX_PAGES && <button type="button" className="sketch-page sketch-add" onClick={() => setBook(addPage(book))} aria-label="Add a page"><Plus size={18} /></button>}
+        {book.pages.map((item, index) => <button key={index} type="button" role="tab" aria-selected={index === book.page} className={`sketch-page ${index === book.page ? 'on' : ''}`} onClick={() => setBook({ ...book, page: index })}>{item.layout ? `Room ${index + 1}` : `Page ${index + 1}`}</button>)}
+        {book.pages.length < MAX_PAGES && <button type="button" className="sketch-page sketch-add" onClick={() => setBook(addPage(book))} aria-label="Add a blank page"><Plus size={18} /></button>}
+        {roomLayout && book.pages.length < MAX_PAGES && <button type="button" className="sketch-page" onClick={() => setBook(addLayoutPage(book, roomLayout))}><Layers3 size={18} /> Add room</button>}
       </div>
       <label className="sketch-toggle"><input type="checkbox" checked={fingerOn} onChange={(event) => setFingerDraw(event.target.checked ? 'on' : 'off')} /><span>Draw with finger</span></label>
       {confirmClear

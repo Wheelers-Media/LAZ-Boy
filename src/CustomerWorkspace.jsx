@@ -7,7 +7,7 @@ import { SketchPad } from './SketchPad.jsx';
 import { BuildReport } from './BuildReport.jsx';
 import { NOTE_LIMIT, buildPlanNotes, customerLabel } from './plan.js';
 import {
-  NEEDS_CARDS, PROVINCES, RETENTION_DAYS, STATUSES, buildIcs, daysLeft, dcgTranscript, fitPatchFromNeeds, formatPhone, formatPostal,
+  NEEDS_CARDS, PROVINCES, RETENTION_DAYS, STATUSES, buildIcs, daysLeft, customerSummary, fitPatchFromNeeds, formatPhone, formatPostal,
   isAnswered, listName, needsProgress, needsWithFit, profileIssues, recapEmail, searchCustomers, toggleChoice, transcriptText,
 } from './customer.js';
 
@@ -18,11 +18,11 @@ export const CUSTOMER_SECTIONS = [
   ['sketch', 'Sketch pad', Marker],
   ['notes', 'Notes', FileText],
   ['next', 'Next steps', Calendar],
-  ['dcg', 'Type into DCG', Copy],
+  ['summary', 'Summary', Copy],
 ];
 const CUSTOMER_VIEW_SECTIONS = ['needs', 'selections', 'sketch'];
 
-// ---------------------------------------------------------------- Customer (DCG "Customer Information")
+// ---------------------------------------------------------------- Customer
 
 function Field({ label, error, wide = false, children }) {
   return <label className={`form-field ${wide ? 'cw-wide' : ''} ${error ? 'has-error' : ''}`}><span>{label}</span>{children}{error && <small className="cw-error" role="alert">{error}</small>}</label>;
@@ -66,9 +66,9 @@ function CustomerSection({ plan, setPlan }) {
   </div>;
 }
 
-// ---------------------------------------------------------------- Needs (DCG "Discovering My Guest's Needs")
+// ---------------------------------------------------------------- Needs
 
-/** Photos for a DCG photo question: take one with the camera or pick from the library, view, remove, or share to add to DCG. */
+/** Photos for a photo question: take one with the camera or pick from the library, view, remove, or share. */
 function PhotoStrip({ customerId, question, onCount }) {
   const [photos, setPhotos] = useState([]);
   const [viewing, setViewing] = useState(-1);
@@ -124,7 +124,7 @@ function NeedsSection({ plan, setPlan, fit, onFitPatch, onOpenTab }) {
   };
   return <div className="cw-section">
     <div className="cw-head"><h2>Needs</h2><button type="button" className="primary-button" onClick={() => onOpenTab('Fit')}><Armchair size={16} /> Three to sit in <ArrowRight size={15} /></button></div>
-    <div className="cw-progress" aria-label={`${progress.answered} of ${progress.total} DCG questions answered`}><div><strong>{progress.answered}</strong> of {progress.total} answered for DCG</div><span><i style={{ width: `${(progress.answered / progress.total) * 100}%` }} /></span></div>
+    <div className="cw-progress" aria-label={`${progress.answered} of ${progress.total} questions answered`}><div><strong>{progress.answered}</strong> of {progress.total} answered</div><span><i style={{ width: `${(progress.answered / progress.total) * 100}%` }} /></span></div>
     <p className="cw-tip">Fill these in while they sit and browse. Answers from Fit are already here, and what matters for fit flows back into Fit.</p>
     {NEEDS_CARDS.map((card) => { const done = card.questions.filter((question) => isAnswered(question, needs[question.key])).length; const isOpen = Boolean(open[card.key]); return <section key={card.key} className={`card cw-needs ${isOpen ? 'open' : ''}`}>
       <button type="button" className="cw-needs-head" aria-expanded={isOpen} onClick={() => setOpen((current) => ({ ...current, [card.key]: !isOpen }))}><strong>{card.title}</strong><span>{done} of {card.questions.length}</span><ChevronDown size={20} /></button>
@@ -133,7 +133,7 @@ function NeedsSection({ plan, setPlan, fit, onFitPatch, onOpenTab }) {
   </div>;
 }
 
-// ---------------------------------------------------------------- Notes (DCG "Notes to Self" and "Notes")
+// ---------------------------------------------------------------- Notes
 
 function NoteEditor({ title, where, value, suggestion, onChange, onCopy }) {
   return <section className="card cw-note">
@@ -148,12 +148,12 @@ function NotesSection({ plan, setPlan, fit, onCopy }) {
   const setNote = (key, value) => setPlan((current) => ({ ...current, notes: { ...current.notes, [key]: value } }));
   return <div className="cw-section">
     <div className="cw-head"><h2>Notes</h2></div>
-    <NoteEditor title="Notes to self" where="Associate use only · DCG Hidden Notes" value={plan.notes.self} suggestion={generated.internal} onChange={(value) => setNote('self', value)} onCopy={onCopy} />
-    <NoteEditor title="Notes" where="The customer sees these · DCG Notes" value={plan.notes.customer} suggestion={generated.customer} onChange={(value) => setNote('customer', value)} onCopy={onCopy} />
+    <NoteEditor title="Notes to self" where="Associate use only" value={plan.notes.self} suggestion={generated.internal} onChange={(value) => setNote('self', value)} onCopy={onCopy} />
+    <NoteEditor title="Notes" where="Shared with the customer in recaps and the report" value={plan.notes.customer} suggestion={generated.customer} onChange={(value) => setNote('customer', value)} onCopy={onCopy} />
   </div>;
 }
 
-// ---------------------------------------------------------------- Next steps (DCG "Schedule Next Steps")
+// ---------------------------------------------------------------- Next steps
 
 const NEXT_KINDS = ['Call', 'Text', 'Email', 'Store visit', 'Home visit', 'Delivery check-in'];
 
@@ -182,22 +182,22 @@ function NextSection({ plan, setPlan }) {
   </div>;
 }
 
-// ---------------------------------------------------------------- Type into DCG
+// ---------------------------------------------------------------- Summary
 
-function DcgSection({ plan, fit, onCopy }) {
-  const sections = useMemo(() => dcgTranscript(plan, fit), [plan, fit]);
-  const [open, setOpen] = useState('customer');
-  return <div className="cw-section">
-    <div className="cw-head"><h2>Type into DCG</h2><button type="button" className="primary-button" onClick={() => onCopy(transcriptText(sections), 'Everything for DCG')}><Copy size={16} /> Copy all</button></div>
-    <p className="cw-tip">Same order as DCG, top to bottom. Tap a value to copy it, then paste it into the matching DCG field.</p>
-    {sections.map((section) => { const filled = section.rows.filter(([, value]) => value).length; const isOpen = open === section.key; return <section key={section.key} className={`card cw-needs ${isOpen ? 'open' : ''}`}>
-      <button type="button" className="cw-needs-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? '' : section.key)}><strong>{section.title}</strong><span>{filled} of {section.rows.length}</span><ChevronDown size={20} /></button>
-      {isOpen && <dl className="cw-dcg">{section.rows.map(([label, value], index) => <div key={`${label}-${index}`} className={value ? '' : 'blank'}><dt>{label}</dt><dd>{value ? <button type="button" onClick={() => onCopy(value, label)}><span>{value}</span><Copy size={16} /></button> : <span>Not answered</span>}</dd></div>)}</dl>}
-    </section>; })}
+/** The whole customer record on one page, to review with the customer, print or copy. Unanswered questions are left out. */
+function SummarySection({ plan, fit, onCopy }) {
+  const sections = useMemo(() => customerSummary(plan, fit).map((section) => ({ ...section, rows: section.rows.filter(([, value]) => value) })), [plan, fit]);
+  const text = useMemo(() => transcriptText(sections), [sections]);
+  return <div className="cw-section cw-summary">
+    <div className="cw-head"><h2>Summary</h2><div className="cw-head-actions"><button type="button" className="back-button" onClick={() => onCopy(text, 'Summary')}><Copy size={16} /> Copy</button><button type="button" className="primary-button" onClick={() => window.print()}>Print</button></div></div>
+    {sections.map((section) => <section key={section.key} className="card cw-sum-card">
+      <h3>{section.title}</h3>
+      {section.rows.length ? <dl className="cw-sum">{section.rows.map(([label, value], index) => <div key={`${label}-${index}`}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : <p className="cw-tip">Nothing yet.</p>}
+    </section>)}
   </div>;
 }
 
-// ---------------------------------------------------------------- Recent customers (DCG "Recent Comfort Guides")
+// ---------------------------------------------------------------- Recent customers
 
 export function RecentCustomers({ open, onClose, saved, currentId, onOpen, onDelete, onSamples, hasSamples }) {
   const [query, setQuery] = useState('');
@@ -228,7 +228,7 @@ export function RecentCustomers({ open, onClose, saved, currentId, onOpen, onDel
 
 // ---------------------------------------------------------------- the workspace
 
-export function CustomerWorkspace({ catalog, plan, setPlan, fit, fitAnswers, onFitPatch, section, setSection, onEdit, onAddLead, onOpenTab, onCopy, reportOpen, setReportOpen, onNewCustomer, onRecent, customerView, onSketchInked }) {
+export function CustomerWorkspace({ catalog, plan, setPlan, fit, fitAnswers, onFitPatch, section, setSection, onEdit, onAddLead, onOpenTab, onCopy, reportOpen, setReportOpen, onNewCustomer, onRecent, customerView, onSketchInked, pendingLayout, onLayoutUsed }) {
   const sections = customerView ? CUSTOMER_SECTIONS.filter(([key]) => CUSTOMER_VIEW_SECTIONS.includes(key)) : CUSTOMER_SECTIONS;
   const active = sections.some(([key]) => key === section) ? section : sections[0][0];
   const name = listName(plan.profile, plan.customer);
@@ -247,10 +247,10 @@ export function CustomerWorkspace({ catalog, plan, setPlan, fit, fitAnswers, onF
         {active === 'customer' && <CustomerSection plan={plan} setPlan={setPlan} />}
         {active === 'needs' && <NeedsSection plan={plan} setPlan={setPlan} fit={fitAnswers} onFitPatch={onFitPatch} onOpenTab={onOpenTab} />}
         {active === 'selections' && <SelectionsSection catalog={catalog} plan={plan} setPlan={setPlan} onEdit={onEdit} onAddLead={onAddLead} onOpenTab={onOpenTab} onCopy={onCopy} onReport={() => setReportOpen(true)} customerView={customerView} />}
-        {active === 'sketch' && <div className="cw-section"><div className="cw-head"><h2>Sketch pad</h2></div><SketchPad customerId={plan.id} onInked={onSketchInked} /></div>}
+        {active === 'sketch' && <div className="cw-section"><div className="cw-head"><h2>Sketch pad</h2></div><SketchPad customerId={plan.id} onInked={onSketchInked} roomLayout={plan.layout} pendingLayout={pendingLayout} onLayoutUsed={onLayoutUsed} /></div>}
         {active === 'notes' && <NotesSection plan={plan} setPlan={setPlan} fit={fit} onCopy={onCopy} />}
         {active === 'next' && <NextSection plan={plan} setPlan={setPlan} />}
-        {active === 'dcg' && <DcgSection plan={plan} fit={fitAnswers} onCopy={onCopy} />}
+        {active === 'summary' && <SummarySection plan={plan} fit={fitAnswers} onCopy={onCopy} />}
       </div>
     </div>
   </section>;

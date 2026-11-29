@@ -1,5 +1,4 @@
-// The customer record that mirrors the Digital Comfort Guide (DCG): contact details, discovery ("needs") in DCG's own
-// order, deal details typed by the rep, notes, a next step and a status. Pure functions only; storage lives in plan.js
+// The customer record: contact details, discovery ("needs") in the order La-Z-Boy reps already work through, deal details typed by the rep, notes, a next step and a status. Pure functions only; storage lives in plan.js
 // and main.jsx. Everything customer-related is saved on this device only, so it is kept short-lived (RETENTION_DAYS)
 // and lists show a first name and last initial. When La-Z-Boy connects a backend, this file and plan.js's saved list
 // are the pieces that change.
@@ -70,7 +69,7 @@ export const daysLeft = (entry, now = Date.now(), days = RETENTION_DAYS) => Math
 const productText = (entry) => (entry.lines || []).map((line) => [line.modelName, line.modelCode, line.styleCode, line.coverCode, line.coverName, ...(line.rms || [])].filter(Boolean).join(' ')).join(' ').toLowerCase();
 
 /**
- * Search saved customers the way DCG's Recent Comfort Guides does. mode 'customer': name or phone digits.
+ * Search saved customers. mode 'customer': name or phone digits.
  * mode 'product': model name or number, group, cover or VSN in their selections. Status and a date range (YYYY-MM-DD,
  * inclusive, by last change) narrow either search.
  */
@@ -101,10 +100,10 @@ export function recapEmail(plan = {}, customerNote = '') {
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Your La-Z-Boy visit')}&body=${encodeURIComponent(body)}`;
 }
 
-// ---------------------------------------------------------------- needs, in DCG's order
+// ---------------------------------------------------------------- needs
 
 /**
- * Every DCG "Discovering My Guest's Needs" question, in DCG's order, grouped into four cards so the page stays short.
+ * Every discovery question, in the order reps already ask them, grouped into four cards so the page stays short.
  * kind: 'multi' (any number), 'one' (single choice), 'text'. `other: true` adds an "Other" with its own text.
  */
 export const NEEDS_CARDS = [
@@ -175,7 +174,7 @@ const FIT_CATEGORY_TO_ADD = { Recliners: 'Recliner', 'High-leg designer': 'Chair
 const has = (value, option) => (value?.picks || []).includes(option);
 
 /**
- * What the quick Fit answers already say about DCG's questions. Only fills questions the rep has not answered,
+ * What the quick Fit answers already say about the discovery questions. Only fills questions the rep has not answered,
  * so nothing typed in Needs is overwritten. Returns the merged needs and which keys came from Fit.
  */
 export function needsWithFit(needs = {}, fit = null) {
@@ -208,7 +207,7 @@ export function fitPatchFromNeeds(key, value, fit = {}) {
   return {};
 }
 
-// ---------------------------------------------------------------- the DCG transcript
+// ---------------------------------------------------------------- the customer summary
 
 const dealRows = (deal = {}) => [
   ['Service plan', deal.servicePlan ? (text(deal.servicePlanName) || 'Yes') : ''],
@@ -218,10 +217,10 @@ const dealRows = (deal = {}) => [
 ];
 
 /**
- * Everything to type into DCG, section by section in DCG's field order. Rows with no answer are kept (blank) so the rep
- * can follow DCG top to bottom without losing their place.
+ * The whole customer record, section by section: contact, needs, selections and notes. Rows with no answer are kept
+ * (blank) so the caller can show or skip them.
  */
-export function dcgTranscript(plan = {}, fit = null) {
+export function customerSummary(plan = {}, fit = null) {
   const profile = { ...emptyProfile(), ...(plan.profile || {}) };
   const { needs } = needsWithFit(plan.needs || {}, fit);
   const province = PROVINCES.find(([code]) => code === profile.province)?.[1] || profile.province;
@@ -229,7 +228,7 @@ export function dcgTranscript(plan = {}, fit = null) {
     { key: 'customer', title: 'Customer Information', rows: [
       ['First Name', text(profile.first) || text(plan.customer)], ['Last Name', text(profile.last)], ['Phone Number', formatPhone(profile.phone)], ['Alternate Phone Number', formatPhone(profile.altPhone)],
       ['Email', text(profile.email)], ['Opts in to promotional email', profile.promo], ['Street Address Line 1', text(profile.address1)], ['Street Address Line 2', text(profile.address2)],
-      ['City', text(profile.city)], ['Province (DCG: State)', profile.address1 || profile.city ? province : ''], ['Postal Code (DCG: Zip Code)', formatPostal(profile.postal)],
+      ['City', text(profile.city)], ['Province', profile.address1 || profile.city ? province : ''], ['Postal Code', formatPostal(profile.postal)],
     ] },
     ...NEEDS_CARDS.map((card) => ({ key: card.key, title: card.title, rows: card.questions.map((question) => { const photos = question.photos ? Number(plan.photoCounts?.[question.key]) || 0 : 0; const answer = answerText(question, needs[question.key]); return [question.label, [answer, photos ? `${photos} photo${photos === 1 ? '' : 's'} on the iPad` : ''].filter(Boolean).join(' · ')]; }) })),
     { key: 'selections', title: 'Customer Selections', rows: [

@@ -1,4 +1,4 @@
-// Customer photos for DCG's photo questions ("seen and liked", "keeping and love"), kept on this device in IndexedDB.
+// Customer photos for the photo questions ("seen and liked", "keeping and love"), kept on this device in IndexedDB.
 // Photos are shrunk before saving so a busy day fits; they are deleted with the customer.
 
 const DB = 'lzb-photos';
@@ -71,7 +71,7 @@ export function shrinkPhoto(file) {
   });
 }
 
-/** Shares photos through the iPad share sheet (Save Image, AirDrop, Mail) so they can be added to DCG. */
+/** Shares photos through the iPad share sheet (Save Image, AirDrop, Mail) or anywhere else. */
 export async function sharePhotos(photos, title) {
   const files = await Promise.all(photos.map(async (src, index) => { const blob = await (await fetch(src)).blob(); return new File([blob], `${title.replace(/\W+/g, '-').toLowerCase()}-${index + 1}.jpg`, { type: 'image/jpeg' }); }));
   if (!navigator.canShare?.({ files })) return false;

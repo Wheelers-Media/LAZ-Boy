@@ -63,3 +63,23 @@ test('a corrupt saved sketch opens as a blank book', () => {
   assert.equal(book.pages[0].strokes.length, 1);
   assert.equal(book.page, 0);
 });
+
+test('a Room Builder room becomes a sketch page; ink on it undoes without losing the room', async () => {
+  const { addLayoutPage, layoutFrame } = await import('../src/sketch.js');
+  const layout = { room: { width: 240, height: 168 }, items: [{ code: '44A', name: 'Chaise', free: false, x: 0, y: 0, width: 35, height: 68, baseWidth: 35, baseHeight: 68, rotation: 0 }] };
+  let book = addLayoutPage(emptyBook(), layout);
+  assert.equal(book.pages.length, 1, 'a blank first page is reused');
+  assert.ok(book.pages[0].layout);
+  let history = emptyHistory();
+  ({ book, history } = commit(book, history, [{ ...newStroke(), points: [1, 1, 0.5] }]));
+  ({ book, history } = undo(book, history));
+  assert.ok(book.pages[0].layout, 'undo keeps the room');
+  book = addLayoutPage(book, layout);
+  assert.equal(book.pages.length, 2);
+  assert.equal(inkedPages(book), 2, 'a room page counts even before any ink');
+  assert.equal(addLayoutPage(emptyBook(), { room: {} }).pages[0].layout, undefined, 'a broken layout adds nothing');
+  const frame = layoutFrame(layout);
+  assert.ok(frame.left >= 70 && frame.top >= 70, 'the room keeps a margin for its measurements');
+  assert.ok(Math.abs(frame.unit - Math.min(1060 / 240, 660 / 168)) < 1e-9);
+  assert.deepEqual(normalizeBook({ pages: [{ strokes: [], layout }] }).pages[0].layout, layout);
+});

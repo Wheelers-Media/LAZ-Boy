@@ -1,4 +1,4 @@
-/* Customer workspace (DCG-style) and the Apple Pencil sketch pad. Brand palette only: navy, forest, cream, claret.
+/* Customer workspace and the Apple Pencil sketch pad. Brand palette only: navy, forest, cream, claret.
    Spacing steps by the golden ratio (1.618) from a 16 px base. Type steps by 1.25 from 17 px (Apple's iPad body size):
    1.618 jumps too fast for several heading levels (16, 26, 42). */
 :root {
@@ -100,15 +100,17 @@
 .cw-actions a.is-disabled { opacity: .45; pointer-events: none; }
 .cw-actions small { font-size: 15px; color: var(--muted); }
 
-/* Type into DCG */
-.cw-dcg { margin: 0; padding: 0 20px 14px; border-top: 1px solid var(--line); }
-.cw-dcg > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.cw-dcg > div:last-child { border-bottom: 0; }
-.cw-dcg dt { font-size: 15px; color: var(--muted); }
-.cw-dcg dd { margin: 0; }
-.cw-dcg dd button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: 600 16px/1.35 var(--font-body, Arial, sans-serif); text-align: left; cursor: pointer; }
-.cw-dcg dd button svg { color: var(--brand-navy); flex: none; }
-.cw-dcg .blank dd span { font-size: 15px; color: #6b6b6b; }
+/* Summary */
+.cw-head-actions { display: flex; gap: var(--s-s); }
+.cw-sum-card { padding: var(--s-l); display: grid; gap: var(--s-s); }
+.cw-sum-card h3 { margin: 0; font-size: var(--t-h3); color: var(--navy-text); }
+.cw-sum { margin: 0; }
+.cw-sum > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-m); padding: var(--s-s) 0; border-bottom: 1px solid var(--line); }
+.cw-sum > div:last-child { border-bottom: 0; }
+.cw-sum dt { font-size: 15px; color: var(--muted); }
+.cw-sum dd { margin: 0; font-size: var(--t-body); font-weight: 600; }
+@media (max-width: 600px) { .cw-sum > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+@media print { .cw-top, .cw-head-actions, .rail, .topbar, .mobile-tabbar { display: none !important; } .main-content { margin: 0 !important; padding: 0 !important; } .cw-sum-card { break-inside: avoid; } }
 
 /* Recent customers */
 .cw-recent-search { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; margin-bottom: 12px; border: 1px solid rgba(0, 51, 73, .22); border-radius: 14px; background: #fff; }
@@ -171,7 +173,7 @@
 .rep-sketches h2 { margin: 0; }
 .rep-sketches img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; break-inside: avoid; }
 
-/* Photos on DCG's photo questions */
+/* Photos on the photo questions */
 .cw-q-text { display: grid; gap: 10px; }
 .cw-photos { display: flex; flex-wrap: wrap; gap: var(--s-s); }
 .cw-photo { width: 104px; height: 104px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-secondary); cursor: pointer; }

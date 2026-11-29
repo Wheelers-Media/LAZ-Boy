@@ -200,7 +200,7 @@ export function FitDiscover({ onAddToPlan = () => {}, catalog, research, state, 
         </div>
         <aside className="fitq-side">
           {results?.matches.length > 0 && <section className="card fitq-plan"><h3><ClipboardCheck size={16} /> Selections</h3>
-            <p>Keep everything they like with the customer, then copy it into DCG and RMS.</p>
+            <p>Keep everything they like with the customer, then enter it in RMS.</p>
             <button type="button" className="primary-button" onClick={() => results.matches.forEach((match) => onAddToPlan(lineFromLead({ source: 'fit', modelCode: match.code, modelName: match.name, category: match.category, sectional: Boolean(match.sectional) })))}><Plus size={15} /> Add all {results.matches.length} to selections</button>
             <button type="button" className="back-button" onClick={() => onOpenTab('Customer')}>Open selections <ArrowRight size={14} /></button>
           </section>}

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { NEEDS_CARDS, NEEDS_QUESTIONS, RETENTION_DAYS, answerText, recapEmail, buildIcs, daysLeft, dcgTranscript, fitPatchFromNeeds, formatPhone, formatPostal, listName, needsProgress, needsWithFit, profileIssues, purgeExpired, sampleCustomers, searchCustomers, toggleChoice, transcriptText, validPostal } from '../src/customer.js';
+import { NEEDS_CARDS, NEEDS_QUESTIONS, RETENTION_DAYS, answerText, recapEmail, buildIcs, daysLeft, customerSummary, fitPatchFromNeeds, formatPhone, formatPostal, listName, needsProgress, needsWithFit, profileIssues, purgeExpired, sampleCustomers, searchCustomers, toggleChoice, transcriptText, validPostal } from '../src/customer.js';
 import { emptyPlan, normalizePlan, openCustomer, planHasContent, saveCustomer } from '../src/plan.js';
 
 const DAY = 86400000;
 
-test('needs follow DCG order: 26 questions in four cards, starting with add/replace and ending with rug patterns', () => {
+test('needs keep the familiar order: 26 questions in four cards, starting with add/replace and ending with rug patterns', () => {
   assert.equal(NEEDS_CARDS.length, 4);
   assert.equal(NEEDS_QUESTIONS.length, 26);
   assert.equal(NEEDS_QUESTIONS[0].key, 'addReplace');
@@ -99,14 +99,14 @@ test('Needs answers that matter for fit flow back into Fit', () => {
   assert.deepEqual(fitPatchFromNeeds('occasion', 'New house'), {});
 });
 
-test('the DCG transcript follows DCG order and keeps blank rows so the rep never loses their place', () => {
+test('the customer summary keeps the record in order with blank rows the caller can skip', () => {
   const plan = { ...emptyPlan(), profile: { first: 'Levi', last: 'Keith', phone: '5872010701', province: 'AB', postal: 't3a1b2', address1: '1 Main St' }, deal: { delivery: 'Friday', servicePlan: true } };
-  const sections = dcgTranscript(plan);
+  const sections = customerSummary(plan);
   assert.deepEqual(sections.map((s) => s.title), ['Customer Information', 'What they want', 'Who and when', 'Their room', 'Tables and rugs', 'Customer Selections', 'Notes']);
   const customer = Object.fromEntries(sections[0].rows);
   assert.equal(customer['Phone Number'], '(587) 201-0701');
-  assert.equal(customer['Postal Code (DCG: Zip Code)'], 'T3A 1B2');
-  assert.equal(customer['Province (DCG: State)'], 'Alberta');
+  assert.equal(customer['Postal Code'], 'T3A 1B2');
+  assert.equal(customer['Province'], 'Alberta');
   assert.equal(sections[1].rows.length, 8);
   const textOut = transcriptText(sections);
   assert.match(textOut, /Service plan: Yes/);

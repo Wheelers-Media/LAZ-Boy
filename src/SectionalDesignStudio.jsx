@@ -7,7 +7,7 @@ import { ChairArt, ReachArt, freeTransform } from './ChairArt.jsx';
 import { PieceConfigurator } from './PieceConfigurator.jsx';
 import { GuidedAdd } from './GuidedAdd.jsx';
 import { configureStyle } from './pieceConfig.js';
-import { Armchair, ChevronDown, ChevronLeft, ChevronUp, ClipboardCheck, X, Copy, Plus, Info, Layers3, Printer, Redo2, RotateCw, Scan, Sofa, Trash2, Undo2 } from './icons.jsx';
+import { Armchair, ChevronDown, ChevronLeft, ChevronUp, ClipboardCheck, X, Copy, Plus, Info, Layers3, Printer, Redo2, RotateCw, Scan, Sofa, Trash2, Undo2, Pencil } from './icons.jsx';
 import { buildSectionalStudioRmsLine, formatWallProximity, getMechanismForPrefix, getModelCoverSwatches, getSectionalPieceOptions, sectionalPiecesForFamily, validateSectionalStudioLayout } from './logic.js';
 import { insideRoom, overlaps, createFreeItem, createItem, applyPlacement, findFreeSpot, formatInches, placementCandidates, rankPlacements, layoutSummary, normalizeRotation, parsePieceDimensions, turnItemTo, presetItems, PRESET_LAYOUTS, reachConflicts, reachRect, resolveMove, rotateItem } from './floorplan.js';
 
@@ -92,7 +92,7 @@ const labelPoint = (item) => {
   }
 };
 
-export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {}, initialModelCode = '724', initialStyle = null, onStyleUsed, onBuild, onReport, onLayout, onModelChange, onExit }) {
+export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {}, initialModelCode = '724', initialStyle = null, onStyleUsed, onBuild, onReport, onLayout, onModelChange, onExit, onSketch }) {
   const profiles = (catalog.product_profiles || []).filter((profile) => profile.pieces?.length);
   // The room you were building is kept across tab changes and reloads.
   const saved = useRef(null);
@@ -538,6 +538,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
       <button type="button" className={`studio-dock-btn ${panel === 'pieces' ? 'on' : ''}`} onClick={() => togglePanel('pieces')} aria-expanded={panel === 'pieces'}><Plus size={18} /><span>Pieces</span></button>
       <button type="button" className={`studio-dock-btn ${panel === 'models' ? 'on' : ''}`} onClick={() => togglePanel('models')} aria-expanded={panel === 'models'}><Armchair size={18} /><span>Models</span></button>
       <button type="button" className={`studio-dock-btn ${panel === 'review' ? 'on' : ''}`} onClick={() => togglePanel('review')} aria-expanded={panel === 'review'}><Layers3 size={18} /><span>Review{items.length ? ` · ${items.length}` : ''}</span>{items.length > 0 && !validation.valid && <i className="studio-dot" aria-label="Needs review" />}</button>
+      {onSketch && <button type="button" className="studio-dock-btn" onClick={() => onSketch(layoutSnapshot(items, room))}><Pencil size={18} /><span>Sketch on room</span></button>}
       <button type="button" className="studio-dock-btn" disabled={!items.length} onClick={addToPlanAll}><ClipboardCheck size={18} /><span>Add to selections</span></button>
       <button type="button" className="studio-dock-btn primary" disabled={!canCopy} onClick={copy}><Copy size={18} /><span>Copy for RMS</span></button>
     </nav>

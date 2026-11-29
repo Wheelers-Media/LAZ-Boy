@@ -2,6 +2,8 @@
 // Pure functions, plus a small IndexedDB store (sketches are too big for localStorage on a busy day).
 // Coordinates are in page units (PAGE.width × PAGE.height), so a sketch looks the same at any screen size.
 
+import { layoutShapes } from './plan.js';
+
 export const PAGE = { width: 1200, height: 800 };
 export const MAX_PAGES = 6;
 export const COLOURS = [['#1c1c1e', 'Black'], ['#003349', 'Navy'], ['#a33a2b', 'Red'], ['#2f6b4f', 'Green'], ['#1f5fa8', 'Blue']];
@@ -58,7 +60,7 @@ export const emptyHistory = () => ({ past: [], future: [] });
 
 export function commit(book, history, nextStrokes) {
   const page = book.pages[book.page];
-  const pages = book.pages.map((item, index) => (index === book.page ? { strokes: nextStrokes } : item));
+  const pages = book.pages.map((item, index) => (index === book.page ? { ...item, strokes: nextStrokes } : item));
   return { book: { ...book, pages }, history: { past: [...history.past.slice(-79), { page: book.page, strokes: page.strokes }], future: [] } };
 }
 
@@ -66,19 +68,31 @@ export function undo(book, history) {
   const last = history.past.at(-1);
   if (!last) return { book, history };
   const current = book.pages[last.page];
-  return { book: { ...book, page: last.page, pages: book.pages.map((item, index) => (index === last.page ? { strokes: last.strokes } : item)) }, history: { past: history.past.slice(0, -1), future: [...history.future, { page: last.page, strokes: current.strokes }] } };
+  return { book: { ...book, page: last.page, pages: book.pages.map((item, index) => (index === last.page ? { ...item, strokes: last.strokes } : item)) }, history: { past: history.past.slice(0, -1), future: [...history.future, { page: last.page, strokes: current.strokes }] } };
 }
 
 export function redo(book, history) {
   const next = history.future.at(-1);
   if (!next) return { book, history };
   const current = book.pages[next.page];
-  return { book: { ...book, page: next.page, pages: book.pages.map((item, index) => (index === next.page ? { strokes: next.strokes } : item)) }, history: { past: [...history.past, { page: next.page, strokes: current.strokes }], future: history.future.slice(0, -1) } };
+  return { book: { ...book, page: next.page, pages: book.pages.map((item, index) => (index === next.page ? { ...item, strokes: next.strokes } : item)) }, history: { past: [...history.past, { page: next.page, strokes: current.strokes }], future: history.future.slice(0, -1) } };
 }
 
 export function addPage(book) {
   if (book.pages.length >= MAX_PAGES) return book;
   return { ...book, pages: [...book.pages, { strokes: [] }], page: book.pages.length };
+}
+
+/**
+ * A new page with a Room Builder room drawn underneath, to draw doors, windows and notes on with the Pencil.
+ * The room is a copy taken now; changing the room later does not move ink already drawn on it.
+ */
+export function addLayoutPage(book, layout) {
+  if (!layoutShapes(layout)) return book;
+  const blank = book.pages.length === 1 && !book.pages[0].strokes.length && !book.pages[0].layout;
+  if (blank) return { ...book, pages: [{ strokes: [], layout }], page: 0 };
+  if (book.pages.length >= MAX_PAGES) return book;
+  return { ...book, pages: [...book.pages, { strokes: [], layout }], page: book.pages.length };
 }
 
 /** Deleting the only page leaves one blank page. */
@@ -88,12 +102,12 @@ export function deletePage(book, index = book.page) {
 }
 
 /** How many pages have any ink, which is what the customer record and report count. */
-export const inkedPages = (book) => (book?.pages || []).filter((page) => page.strokes.some((stroke) => stroke.tool !== 'eraser' && stroke.points.length)).length;
+export const inkedPages = (book) => (book?.pages || []).filter((page) => page.layout || page.strokes.some((stroke) => stroke.tool !== 'eraser' && stroke.points.length)).length;
 
 /** A saved book made safe: unknown shapes become an empty book, and the open page is kept in range. */
 export function normalizeBook(saved) {
   if (!saved || !Array.isArray(saved.pages) || !saved.pages.length) return emptyBook();
-  const pages = saved.pages.slice(0, MAX_PAGES).map((page) => ({ strokes: Array.isArray(page?.strokes) ? page.strokes.filter((stroke) => stroke && TOOLS.includes(stroke.tool) && Array.isArray(stroke.points)) : [] }));
+  const pages = saved.pages.slice(0, MAX_PAGES).map((page) => ({ strokes: Array.isArray(page?.strokes) ? page.strokes.filter((stroke) => stroke && TOOLS.includes(stroke.tool) && Array.isArray(stroke.points)) : [], ...(layoutShapes(page?.layout) ? { layout: page.layout } : {}) }));
   return { pages, page: Math.min(Math.max(0, Number(saved.page) || 0), pages.length - 1), grid: saved.grid !== false };
 }
 
@@ -152,6 +166,59 @@ export function drawGrid(ctx, scale = 1, color = 'rgba(0, 51, 73, .1)') {
   ctx.restore();
 }
 
+const feet = (inches) => { const whole = Math.floor(inches / 12); const rest = Math.round(inches - whole * 12); return rest ? `${whole}′ ${rest}″` : `${whole}′`; };
+
+/** Where the room sits on the page: scaled to fit with room for its measurements, and centred. */
+export function layoutFrame(layout, margin = 70) {
+  const model = layoutShapes(layout);
+  if (!model) return null;
+  const unit = Math.min((PAGE.width - margin * 2) / model.width, (PAGE.height - margin * 2) / model.height);
+  return { model, unit, left: (PAGE.width - model.width * unit) / 2, top: (PAGE.height - model.height * unit) / 2 };
+}
+
+/** Draws a Room Builder room under the ink: the walls, a 1-foot grid, each piece numbered, and the room's size. */
+export function drawLayout(ctx, layout, scale = 1) {
+  const frame = layoutFrame(layout);
+  if (!frame) return;
+  const { model, unit, left, top } = frame;
+  const k = scale * unit;
+  ctx.save();
+  ctx.translate(left * scale, top * scale);
+  ctx.strokeStyle = 'rgba(0, 51, 73, .12)';
+  ctx.lineWidth = 1 * scale;
+  for (let x = 12; x < model.width; x += 12) { ctx.beginPath(); ctx.moveTo(x * k, 0); ctx.lineTo(x * k, model.height * k); ctx.stroke(); }
+  for (let y = 12; y < model.height; y += 12) { ctx.beginPath(); ctx.moveTo(0, y * k); ctx.lineTo(model.width * k, y * k); ctx.stroke(); }
+  for (const shape of model.shapes) {
+    ctx.save();
+    ctx.translate((shape.x + shape.width / 2) * k, (shape.y + shape.height / 2) * k);
+    if (shape.turn) ctx.rotate((shape.turn * Math.PI) / 180);
+    ctx.fillStyle = '#E6E2D5';
+    ctx.strokeStyle = '#003349';
+    ctx.lineWidth = 1.5 * scale;
+    ctx.fillRect((-shape.width / 2) * k, (-shape.height / 2) * k, shape.width * k, shape.height * k);
+    ctx.strokeRect((-shape.width / 2) * k, (-shape.height / 2) * k, shape.width * k, shape.height * k);
+    ctx.rotate(shape.turn ? (-shape.turn * Math.PI) / 180 : 0);
+    ctx.fillStyle = '#003349';
+    ctx.font = `700 ${18 * scale}px Arial, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(shape.number), 0, 0);
+    ctx.restore();
+  }
+  ctx.strokeStyle = '#003349';
+  ctx.lineWidth = 6 * scale;
+  ctx.strokeRect(0, 0, model.width * k, model.height * k);
+  ctx.fillStyle = '#003349';
+  ctx.font = `700 ${22 * scale}px Arial, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText(feet(model.width), (model.width * k) / 2, -12 * scale);
+  ctx.save();
+  ctx.translate(-14 * scale, (model.height * k) / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(feet(model.height), 0, 0);
+  ctx.restore();
+  ctx.restore();
+}
+
 /** A page as a PNG data URL on white, for the report and printing. Ink is drawn on its own layer so the eraser never cuts the grid. */
 export function pageToImage(page, { grid = true, scale = 1 } = {}) {
   if (typeof document === 'undefined') return '';
@@ -164,7 +231,8 @@ export function pageToImage(page, { grid = true, scale = 1 } = {}) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  if (grid) drawGrid(ctx, scale);
+  if (grid && !page.layout) drawGrid(ctx, scale);
+  if (page.layout) drawLayout(ctx, page.layout, scale);
   ctx.drawImage(ink, 0, 0);
   return canvas.toDataURL('image/png');
 }

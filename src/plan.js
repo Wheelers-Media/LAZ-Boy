@@ -1,5 +1,5 @@
 // The customer plan: every piece a customer wants, collected from the Fit wizard, SKU Builder, Room Builder and the
-// Product Index, with the notes for the store system built from it. Pure functions only; nothing here reads the DOM.
+// Product Index, with the notes built from it. Pure functions only; nothing here reads the DOM.
 // The app never supplies a price, a stock level or an order. Price fields on a line are typed by the rep from RMS.
 // A line is a reference to confirm in RMS.
 import { FIT_NEEDS, getGuideStyleRows, heightInches } from './logic.js';
@@ -176,7 +176,7 @@ function dropToFit(lines, limit) {
 const today = (date) => date.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
 
 /**
- * The two notes for the store system. Internal goes in Hidden Notes: what to do next, in the order a colleague needs it.
+ * The two notes. Internal is for the rep and colleagues: what to do next, in the order a colleague needs it.
  * Customer goes in Notes: a plain-language recap with no codes, weights, prices or promises. Both stay within `limit`.
  */
 export function buildPlanNotes({ customer = '', lines = [], fit = null, date = new Date(), limit = NOTE_LIMIT } = {}) {
