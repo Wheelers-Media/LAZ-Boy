@@ -7301,7 +7301,8 @@
           "code": "74U",
           "key": "power_sofa",
           "name": "Power Sofa with Power Headrest",
-          "dimensions_text": "40\" H × 87\" W × 38\" D"
+          "dimensions_text": "40\" H × 87\" W × 38\" D",
+          "seat_cushions": 3
         },
         {
           "code": "71U",
@@ -7328,7 +7329,8 @@
           "code": "7C0",
           "key": "corner_wedge",
           "name": "Corner",
-          "dimensions_text": "40\" H × 66\" W × 42\" D"
+          "dimensions_text": "40\" H × 66\" W × 42\" D",
+          "corner_shape": "rounded"
         },
         {
           "code": "7SC",
