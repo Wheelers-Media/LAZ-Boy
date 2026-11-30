@@ -572,6 +572,6 @@ export function createFreeItem(row, x = 0, y = 0, rotation = 0) {
     modelCode: String(row.model), modelName: row.name, prefix: row.prefix, category: row.category || '', name: row.category || row.name,
     code: `${row.prefix}${row.model}`, x, y, width: box.width, height: box.height, baseWidth: d.width, baseHeight: d.depth, heightIn: d.height || null,
     reachIn: Number(d.fullyExtended) > d.depth ? Number(d.fullyExtended) : null, rotation: turn, publishedWidth: d.width,
-    seatWidth: d.seatWidth || null, seatDepth: d.seatDepth || null, seats: Number(row.seatCushions) || null, consoleWidth: Number(row.consoleWidth) || null, config: {}, dimensionsLabel: '',
+    seatWidth: d.seatWidth || null, seatDepth: d.seatDepth || null, seats: Number(row.seatCushions) || null, consoleWidth: Number(row.consoleWidth) || null, chaiseBodyDepth: Number(row.chaiseBodyDepth) || null, config: {}, dimensionsLabel: '',
   };
 }
