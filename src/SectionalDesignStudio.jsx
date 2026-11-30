@@ -47,9 +47,14 @@ function PieceArt({ item }) {
     const attach = Math.min(item.attachIn || w * 0.6, w);
     const t = back;
     const m = (w + attach) / 2;
-    const outline = `M0 0H${w}V${attach}L${attach} ${w}H0Z`;
-    const halfA = `M${t} ${t}H${w}V${attach}L${m} ${m}Z`;
-    const halfB = `M${t} ${t}L${m} ${m}L${attach} ${w}H${t}Z`;
+    // A "Rounded Corner Unit" (guide category) has a curved front; anything else keeps the straight 45 degree front.
+    const rounded = item.cornerShape === 'rounded' && attach < w;
+    const c = (m + w) / 2; // control point pulled toward the outer corner so the front bows out
+    const peak = (m + c) / 2; // where that curve crosses the diagonal
+    const front = rounded ? `Q${c} ${c} ${attach} ${w}` : `L${attach} ${w}`;
+    const outline = `M0 0H${w}V${attach}${front}H0Z`;
+    const halfA = rounded ? `M${t} ${t}H${w}V${attach}Q${(w + c) / 2} ${(attach + c) / 2} ${peak} ${peak}Z` : `M${t} ${t}H${w}V${attach}L${m} ${m}Z`;
+    const halfB = rounded ? `M${t} ${t}L${peak} ${peak}Q${(attach + c) / 2} ${(w + c) / 2} ${attach} ${w}H${t}Z` : `M${t} ${t}L${m} ${m}L${attach} ${w}H${t}Z`;
     return <g><path className="fp-body fp-corner" d={outline} /><path className="fp-back" d={outline} />
       <path className="fp-cushion fp-corner" d={halfA} /><path className="fp-cushion fp-corner" d={halfB} /></g>;
   }

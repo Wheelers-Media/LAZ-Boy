@@ -72,7 +72,7 @@ export function createItem(piece, profile, x, y, rotation = 0, code, options = {
     modelCode: String(profile.model_code), modelName: profile.model_name, family: profile.sectional_family,
     key: piece.key, name: piece.name, code: code || piece.variants?.[0]?.code || String(piece.prefix || '').split('/')[0].trim(),
     x, y, width: box.width, height: box.height, baseWidth: footprint.width, baseHeight: footprint.depth, heightIn: size.height,
-    attachIn: corner ? Math.min(size.depth, cornerReach) : null, publishedWidth: size.width, reachSource: corner ? (wallSpace ? 'wall-space' : 'estimated') : null, mirror: Boolean(options.mirror),
+    attachIn: corner ? Math.min(size.depth, cornerReach) : null, cornerShape: corner ? (source?.corner_shape || null) : null, publishedWidth: size.width, reachSource: corner ? (wallSpace ? 'wall-space' : 'estimated') : null, mirror: Boolean(options.mirror),
     rotation: turn, dimensionsLabel: source?.dimensions_text || '', sizeSource: guided ? 'guide' : 'catalog', reachIn: reach, kind,
   };
 }

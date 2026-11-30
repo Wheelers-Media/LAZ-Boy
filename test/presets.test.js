@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { presetItems, PRESET_LAYOUTS } from '../src/floorplan.js';
+import { createItem, presetItems, PRESET_LAYOUTS } from '../src/floorplan.js';
 import { sectionalPiecesForFamily, validateSectionalStudioLayout } from '../src/logic.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../public/catalog_data-v2.json', import.meta.url), 'utf8'));
@@ -27,4 +27,15 @@ test('corner footprint comes from guide wall space where the guide lists it', ()
   assert.equal(trouper.pieces.find((p) => p.key === 'corner_wedge').wall_space_in, 92);
   const wilmette = catalog.product_profiles.find((p) => p.model_code === '603');
   assert.ok(wilmette.pieces.every((p) => p.wall_space_in === undefined));
+});
+
+test('corner units keep the guide shape: Rounded Corner Units curve, 90 Degree Corner Units stay square', () => {
+  const corner = (model, code) => {
+    const profile = catalog.product_profiles.find((p) => String(p.model_code) === model);
+    const piece = profile.pieces.find((p) => /^corner/.test(p.key) && (p.code === code || p.variants?.some((v) => v.code === code)));
+    return createItem({ ...piece, prefix: code }, profile, 0, 0, 0, code);
+  };
+  for (const [model, code] of [['724', '44C'], ['811', '8C0'], ['494', '60C'], ['694', '60C']]) assert.equal(corner(model, code).cornerShape, 'rounded', `${model} ${code}`);
+  for (const [model, code] of [['494', '6CC'], ['632', '6CC'], ['665', '6CC']]) assert.equal(corner(model, code).cornerShape, 'square', `${model} ${code}`);
+  assert.equal(corner('942', '7C0').cornerShape, null, 'Lakewood is not in the April 2026 guide, so its shape stays unknown');
 });

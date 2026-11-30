@@ -1096,7 +1096,8 @@
               "depth": 40,
               "height": 43
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "code": "8M0",
@@ -1342,7 +1343,8 @@
               "depth": 38,
               "height": 34.5
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "code": "8M0",
@@ -1589,7 +1591,8 @@
               "depth": 42,
               "height": 38
             }
-          }
+          },
+          "corner_shape": "square"
         },
         {
           "code": "60M",
@@ -2115,7 +2118,8 @@
               "depth": 41,
               "height": 42
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "key": "armless_recliner",
@@ -2717,7 +2721,8 @@
               "depth": 37,
               "height": 37
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "code": "6CC",
@@ -2731,7 +2736,8 @@
               "depth": 37,
               "height": 37
             }
-          }
+          },
+          "corner_shape": "square"
         },
         {
           "code": "60M",
@@ -3712,7 +3718,8 @@
               "depth": 38,
               "height": 42
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "key": "armless_recliner",
@@ -4432,7 +4439,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "code": "6CC",
@@ -4446,7 +4454,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "corner_shape": "square"
         },
         {
           "code": "60M",
@@ -5291,7 +5300,8 @@
               "depth": 39.5,
               "height": 41.5
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "key": "armless_recliner",
@@ -5951,7 +5961,8 @@
               "depth": 39.5,
               "height": 37
             }
-          }
+          },
+          "corner_shape": "square"
         },
         {
           "code": "60M",
@@ -6282,7 +6293,8 @@
               "depth": 42,
               "height": 38
             }
-          }
+          },
+          "corner_shape": "square"
         },
         {
           "code": "60M",
@@ -6629,7 +6641,8 @@
               "depth": 38,
               "height": 43
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "key": "RA_reclining_chaise",
@@ -7355,7 +7368,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "corner_shape": "square"
         },
         {
           "code": "60C",
@@ -7375,7 +7389,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "code": "60M",
@@ -8010,7 +8025,8 @@
               "depth": 37,
               "height": 42
             }
-          }
+          },
+          "corner_shape": "rounded"
         },
         {
           "key": "armless_recliner",
