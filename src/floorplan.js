@@ -555,8 +555,9 @@ export function rankPlacements(draft, candidates, items, room, { validate, selec
 export function freeKind(row) {
   const text = `${row.name || ''} ${row.category || ''}`;
   if (/ottoman|footstool/i.test(text)) return 'ottoman';
-  if (Number(row.dims?.fullyExtended) > Number(row.dims?.depth)) return 'recliner';
+  // A reclining sofa or loveseat is still drawn as a sofa (its seats and console); the reach comes from reachIn.
   if (/sofa|loveseat|sleep|settee|sectional/i.test(text)) return 'sofa';
+  if (Number(row.dims?.fullyExtended) > Number(row.dims?.depth)) return 'recliner';
   return 'chair';
 }
 
@@ -571,6 +572,6 @@ export function createFreeItem(row, x = 0, y = 0, rotation = 0) {
     modelCode: String(row.model), modelName: row.name, prefix: row.prefix, category: row.category || '', name: row.category || row.name,
     code: `${row.prefix}${row.model}`, x, y, width: box.width, height: box.height, baseWidth: d.width, baseHeight: d.depth, heightIn: d.height || null,
     reachIn: Number(d.fullyExtended) > d.depth ? Number(d.fullyExtended) : null, rotation: turn, publishedWidth: d.width,
-    seatWidth: d.seatWidth || null, seatDepth: d.seatDepth || null, config: {}, dimensionsLabel: '',
+    seatWidth: d.seatWidth || null, seatDepth: d.seatDepth || null, seats: Number(row.seatCushions) || null, consoleWidth: Number(row.consoleWidth) || null, config: {}, dimensionsLabel: '',
   };
 }

@@ -67,3 +67,14 @@ test('seat cushion counts come from the catalog, not a 24" estimate', () => {
   assert.equal(seats('811', '8AU'), 1, 'power recliner');
   assert.equal(seats('800', '445'), 1, 'chair and a half');
 });
+
+test('reclining sofas and loveseats draw as sofas with their seats and console', async () => {
+  const { createFreeItem } = await import('../src/floorplan.js');
+  const styles = JSON.parse(fs.readFileSync(new URL('../public/style-index-2026.json', import.meta.url), 'utf8')).styles;
+  const item = (style) => createFreeItem(styles.find((row) => row.styleNumber === style));
+  const sofa = item('444727');
+  assert.equal(sofa.kind, 'sofa'); assert.equal(sofa.seats, 3); assert.ok(sofa.reachIn > sofa.baseHeight);
+  const consoleLoveseat = item('U49727');
+  assert.equal(consoleLoveseat.seats, 2); assert.equal(consoleLoveseat.consoleWidth, 15); assert.equal(consoleLoveseat.baseWidth, 78);
+  assert.equal(item('610603').seats, 2, 'Wilmette sofa matches the floor model');
+});

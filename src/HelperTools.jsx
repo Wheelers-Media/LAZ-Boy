@@ -14,9 +14,9 @@ export function StyleFacts({ catalog, modelCode, styleCode }) {
   const row = getGuideStyle(catalog, modelCode, styleCode);
   if (!row) return null;
   const d = row.dims || {};
-  const more = [['Features', row.features], ['Pillows', row.pillows], ['Stitching', row.stitching], ['Special', row.special], ['Swivel base', row.swivelBase], ['Tall base', row.tallBase], ['Battery pack', row.batteryPack]].filter(([, value]) => value);
+  const more = [['Highlights', (row.webFeatures || []).join(' · ')], ['Features', row.features], ['Pillows', row.pillows], ['Stitching', row.stitching], ['Special', row.special], ['Swivel base', row.swivelBase], ['Tall base', row.tallBase], ['Battery pack', row.batteryPack]].filter(([, value]) => value);
   const facts = [
-    ['Back', row.backs], ['Seat', row.seats],
+    ['Back', row.backs], ['Seat', row.seats], ['Seat cushions', Number(row.seatCushions) > 0 ? `${row.seatCushions}${row.consoleWidth ? ', with a console in the middle' : ''}` : ''],
     ['Seat size', Number.isFinite(d.seatWidth) && Number.isFinite(d.seatDepth) ? `${d.seatWidth} in wide × ${d.seatDepth} in deep${Number.isFinite(d.seatHeight) ? `, ${d.seatHeight} in high` : ''}` : ''],
     ['Fully extended', Number.isFinite(d.fullyExtended) ? `${d.fullyExtended} in` : ''], ['Wall space', Number.isFinite(d.wallSpace) ? `${d.wallSpace} in` : ''],
   ].filter(([, value]) => value);

@@ -14,15 +14,22 @@ export function ChairArt({ item }) {
   const arm = seatW ? clamp((w - seatW) / 2, 3, w * 0.3) : Math.min(8, w * 0.18);
   const back = seatD ? clamp(d - seatD, 3, d * 0.45) : Math.min(9, d * 0.22);
   const inner = w - arm * 2;
-  const cushions = item.kind === 'sofa' ? Math.max(1, Math.round(inner / 24)) : 1;
-  const cushionW = inner / cushions;
+  // Seat count from the product data (seats); the 24" estimate is only a fallback. A console loveseat's console sits in the middle.
+  const cushions = item.kind === 'sofa' ? (item.seats || Math.max(1, Math.round(inner / 24))) : 1;
+  const consoleW = item.kind === 'sofa' && item.consoleWidth && item.consoleWidth < inner / 2 ? item.consoleWidth : 0;
+  const cushionW = (inner - consoleW) / cushions;
+  const half = Math.ceil(cushions / 2);
+  const seatX = (index) => arm + index * cushionW + (consoleW && index >= half ? consoleW : 0);
+  // Reclining sofas and loveseats recline at the two ends; a middle seat stays put.
+  const reclines = Boolean(item.reachIn);
   return <g>
     <rect className="fp-body" width={w} height={d} rx="4" />
     <rect className="fp-back" width={w} height={back} rx="3" />
     <rect className="fp-arm" width={arm} height={d} rx="3" />
     <rect className="fp-arm" x={w - arm} width={arm} height={d} rx="3" />
-    {Array.from({ length: cushions }, (_, index) => <rect key={index} className="fp-cushion" x={arm + index * cushionW + 0.8} y={back + 0.8} width={cushionW - 1.6} height={d - back - 1.6} rx="3" />)}
-    {item.kind === 'recliner' && <path className="fp-stitch" d={`M${w / 2 - 5} ${d - 7}l5 4l5 -4`} />}
+    {consoleW > 0 && <rect className="fp-arm" x={arm + half * cushionW} y={back} width={consoleW} height={d - back} rx="2" />}
+    {Array.from({ length: cushions }, (_, index) => <rect key={index} className="fp-cushion" x={seatX(index) + 0.8} y={back + 0.8} width={cushionW - 1.6} height={d - back - 1.6} rx="3" />)}
+    {reclines && Array.from({ length: cushions }, (_, index) => index).filter((index) => index === 0 || index === cushions - 1).map((index) => <path key={`r${index}`} className="fp-stitch" d={`M${seatX(index) + cushionW / 2 - 5} ${d - 7}l5 4l5 -4`} />)}
   </g>;
 }
 
