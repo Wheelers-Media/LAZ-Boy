@@ -18,7 +18,7 @@ export function StyleFacts({ catalog, modelCode, styleCode }) {
   const facts = [
     ['Back', row.backs], ['Seat', row.seats], ['Seat cushions', Number(row.seatCushions) > 0 ? `${row.seatCushions}${row.consoleWidth ? ', with a console in the middle' : ''}` : ''],
     ['Seat size', Number.isFinite(d.seatWidth) && Number.isFinite(d.seatDepth) ? `${d.seatWidth} in wide × ${d.seatDepth} in deep${Number.isFinite(d.seatHeight) ? `, ${d.seatHeight} in high` : ''}` : ''],
-    ['Fully extended', Number.isFinite(d.fullyExtended) ? `${d.fullyExtended} in` : ''], ['Wall space', Number.isFinite(d.wallSpace) ? `${d.wallSpace} in` : ''],
+    ['Fully extended', Number.isFinite(d.fullyExtended) ? `${d.fullyExtended} in` : ''], ['Space behind to recline', Number(row.wallClearanceIn) > 0 ? `${row.wallClearanceIn} in from the wall` : ''], ['Weight capacity', Number(row.weightCapacityLbs) > 0 ? `${row.weightCapacityLbs} lb` : ''], ['Wall space', Number.isFinite(d.wallSpace) ? `${d.wallSpace} in` : ''],
   ].filter(([, value]) => value);
   if (!facts.length && !more.length) return null;
   const list = (items) => <dl className="style-facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;

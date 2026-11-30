@@ -78,3 +78,12 @@ test('reclining sofas and loveseats draw as sofas with their seats and console',
   assert.equal(consoleLoveseat.seats, 2); assert.equal(consoleLoveseat.consoleWidth, 15); assert.equal(consoleLoveseat.baseWidth, 78);
   assert.equal(item('610603').seats, 2, 'Wilmette sofa matches the floor model');
 });
+
+test('a rocking recliner against the wall is flagged: it needs its wall proximity behind it', async () => {
+  const { createFreeItem, reachConflicts } = await import('../src/floorplan.js');
+  const styles = JSON.parse(fs.readFileSync(new URL('../public/style-index-2026.json', import.meta.url), 'utf8')).styles;
+  const chair = { ...createFreeItem(styles.find((row) => row.styleNumber === '010724'), 0, 0, 0), wallClearanceIn: 12 };
+  const room = { width: 200, height: 200 };
+  assert.ok(reachConflicts([{ ...chair, x: 50, y: 0 }], room).some((entry) => entry.reason === 'back'), 'back against the wall');
+  assert.ok(!reachConflicts([{ ...chair, x: 50, y: 20 }], room).some((entry) => entry.reason === 'back'), '20" out from the wall');
+});

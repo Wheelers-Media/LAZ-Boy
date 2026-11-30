@@ -37,9 +37,14 @@ export function ChairArt({ item }) {
 }
 
 /** The floor a recliner needs when fully extended, drawn in the chair's own turned frame. */
-export function ReachArt({ item, blocked }) {
-  if (!item.reachIn || !(item.reachIn > item.baseHeight)) return null;
-  return <rect className={`fp-reach ${blocked ? 'blocked' : ''}`} x="0" y={item.baseHeight} width={item.baseWidth} height={item.reachIn - item.baseHeight} />;
+export function ReachArt({ item, blocked, backBlocked }) {
+  const front = item.reachIn && item.reachIn > item.baseHeight;
+  const back = Number(item.wallClearanceIn) > 0;
+  if (!front && !back) return null;
+  return <>
+    {front && <rect className={`fp-reach ${blocked ? 'blocked' : ''}`} x="0" y={item.baseHeight} width={item.baseWidth} height={item.reachIn - item.baseHeight} />}
+    {back && <rect className={`fp-reach ${backBlocked ? 'blocked' : ''}`} x="0" y={-item.wallClearanceIn} width={item.baseWidth} height={item.wallClearanceIn} />}
+  </>;
 }
 
 /** SVG transform that turns a free item about the centre of its box. */

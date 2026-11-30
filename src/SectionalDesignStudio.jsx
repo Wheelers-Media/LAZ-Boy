@@ -248,7 +248,11 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
     return guideRows.filter((row) => `${row.name} ${row.prefix}${row.model} ${row.model} ${row.category || ''}`.toLowerCase().includes(q)).slice(0, 24);
   }, [guideRows, modelQuery]);
   const addFree = (row) => {
-    const draft = createFreeItem(row, 0, 0, 0);
+    const made = createFreeItem(row, 0, 0, 0);
+    // Space needed behind the piece to recline: the style's own la-z-boy.com figure (wall recliner 4" or 7", rocking 12"),
+    // else the product guide's minimum wall proximity for its mechanism. Checked behind the piece on the plan.
+    const proximity = made && !made.wallClearanceIn && getMechanismForPrefix(catalog, row.prefix)?.wallProximityIn;
+    const draft = made && (Array.isArray(proximity) && proximity[0] > 0 ? { ...made, wallClearanceIn: proximity[0] } : made);
     if (!draft) { setNotice('The guide gives no width and depth for that style, so it cannot be drawn to scale.'); return; }
     const spot = findFreeSpot(draft, items, room);
     if (!spot) { setNotice('There is no free space left in this room for that piece. Make the room larger or remove a piece.'); return; }
@@ -433,7 +437,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
             {gridLines(room.height, 12).map((y) => <line key={`gy${y}`} className={y % 60 ? 'fp-grid' : 'fp-grid fp-grid-major'} x1="0" y1={y} x2={room.width} y2={y} />)}
             {!focus && <><text className="fp-dim" x={room.width / 2} y={-8} textAnchor="middle">{roomWidth}′</text>
             <text className="fp-dim" x={-9} y={room.height / 2} textAnchor="middle" transform={`rotate(-90 -9 ${room.height / 2})`}>{roomDepth}′</text></>}
-            {showReach && items.map((item) => { if (item.free) return item.reachIn ? <g key={`r${item.id}`} transform={freeTransform(item)}><ReachArt item={item} blocked={reach.some((entry) => entry.id === item.id)} /></g> : null; const zone = reachRect(item); return zone ? <rect key={`r${item.id}`} className={`fp-reach ${reach.some((entry) => entry.id === item.id) ? 'blocked' : ''}`} x={zone.x} y={zone.y} width={zone.width} height={zone.height} /> : null; })}
+            {showReach && items.map((item) => { if (item.free) return item.reachIn || item.wallClearanceIn ? <g key={`r${item.id}`} transform={freeTransform(item)}><ReachArt item={item} blocked={reach.some((entry) => entry.id === item.id && entry.reason !== 'back')} backBlocked={reach.some((entry) => entry.id === item.id && entry.reason === 'back')} /></g> : null; const zone = reachRect(item); return zone ? <rect key={`r${item.id}`} className={`fp-reach ${reach.some((entry) => entry.id === item.id) ? 'blocked' : ''}`} x={zone.x} y={zone.y} width={zone.width} height={zone.height} /> : null; })}
             {alt && alt.spots.slice(0, 8).map((spot, index) => index === alt.index ? null : <g key={`ghost${index}`} className="fp-ghost" role="button" tabIndex={0} aria-label={`Move to spot ${index + 1}: ${spot.anchorSide} side of a neighbour`} onPointerDown={(event) => { event.stopPropagation(); useSpot(index); }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); useSpot(index); } }}>
               <rect x={spot.x} y={spot.y} width={spot.width} height={spot.height} rx="3" /><text x={spot.x + spot.width / 2} y={spot.y + spot.height / 2} textAnchor="middle" dominantBaseline="central" fontSize="9">+</text>
             </g>)}
@@ -531,7 +535,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
       </aside>
       <aside className={`studio-drawer studio-drawer-right ${panel === 'review' ? 'open' : ''}`} aria-hidden={panel !== 'review'} aria-label="Review and order">
         {drawerHead('Review and order')}
-        {items.length > 0 && <div className={`studio-check ${validation.valid && items.length ? 'valid' : validation.errors.length ? 'invalid' : ''}`} role="status"><strong>{validation.valid ? 'Layout checks passed' : 'Review the layout'}</strong>{validation.errors.map((error) => <small key={error}>{error}</small>)}{reach.map((entry) => <small key={entry.id}>{entry.code} cannot fully recline: {entry.reason === 'wall' ? 'a wall is in the way.' : `${entry.blocker} is in the way.`}</small>)}{validation.warnings.map((warning) => <small key={warning}>{warning}</small>)}</div>}
+        {items.length > 0 && <div className={`studio-check ${validation.valid && items.length ? 'valid' : validation.errors.length ? 'invalid' : ''}`} role="status"><strong>{validation.valid ? 'Layout checks passed' : 'Review the layout'}</strong>{validation.errors.map((error) => <small key={error}>{error}</small>)}{reach.map((entry) => <small key={`${entry.id}-${entry.reason}`}>{entry.reason === 'back' ? `${entry.code} needs ${entry.clearance}" behind it to recline. Move it out from the wall.` : `${entry.code} cannot fully recline: ${entry.reason === 'wall' ? 'a wall is in the way.' : `${entry.blocker} is in the way.`}`}</small>)}{validation.warnings.map((warning) => <small key={warning}>{warning}</small>)}</div>}
         <div className="studio-cover">{items.length ? <>
           <h3>One fabric for everything</h3>
           {allShared.length ? <CoverPicker key={`all-${allShared.length}`} swatches={allShared} value={items.every((item) => coverOf(item) === coverOf(items[0])) ? coverOf(items[0]) : ''} onChange={(code) => setCoverFor(items.map((item) => item.id), code)} /> : <p className="studio-hint">No single cover is listed for every piece here. Choose a cover for each piece below.</p>}

@@ -9,7 +9,7 @@ const room = { width: 240, height: 168 };
 
 test('a free recliner keeps its guide size and turns in 45 degree steps', () => {
   const item = createFreeItem(row, 60, 60);
-  assert.equal(item.baseWidth, 35); assert.equal(item.baseHeight, 38); assert.equal(item.reachIn, 67);
+  assert.equal(item.baseWidth, 35); assert.equal(item.baseHeight, 38); assert.equal(item.reachIn, 66); // la-z-boy.com lists Trouper 10X fully extended at 66" (guide 67")
   const turned = rotateItem([{ ...item, x: 100, y: 60 }], item.id, room, 45)[0];
   assert.equal(turned.rotation, 45);
   const box = boundsFor(35, 38, 45);

@@ -156,6 +156,13 @@ export function reachPolygon(item) {
   return zone ? [[zone.x, zone.y], [zone.x + zone.width, zone.y], [zone.x + zone.width, zone.y + zone.height], [zone.x, zone.y + zone.height]] : null;
 }
 
+/** The space a free-standing recliner needs behind it, from wallClearanceIn (inches). Null when it needs none. */
+export function backClearancePolygon(item) {
+  const c = Number(item.wallClearanceIn);
+  if (!item.free || !(c > 0)) return null;
+  return turnedRect(item, { x: 0, y: -c, w: item.baseWidth, h: c });
+}
+
 /** Which recliners cannot fully extend because a wall or another piece is in the way. Warnings only. */
 export function reachConflicts(items, room) {
   const conflicts = [];
@@ -166,6 +173,13 @@ export function reachConflicts(items, room) {
     const blocker = items.find((other) => other.id !== item.id && polygonsOverlap(zone, polygonOf(other)));
     if (outside) conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'wall' });
     else if (blocker) conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'piece', blocker: blocker.name });
+  }
+  // A recliner's back swings toward the wall: it needs the guide's minimum wall proximity behind it (e.g. 12" for a rocking recliner).
+  for (const item of items) {
+    const zone = backClearancePolygon(item);
+    if (zone && zone.some(([x, y]) => x < -EPSILON || y < -EPSILON || x > room.width + EPSILON || y > room.height + EPSILON)) {
+      conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'back', clearance: item.wallClearanceIn });
+    }
   }
   return conflicts;
 }
@@ -572,6 +586,6 @@ export function createFreeItem(row, x = 0, y = 0, rotation = 0) {
     modelCode: String(row.model), modelName: row.name, prefix: row.prefix, category: row.category || '', name: row.category || row.name,
     code: `${row.prefix}${row.model}`, x, y, width: box.width, height: box.height, baseWidth: d.width, baseHeight: d.depth, heightIn: d.height || null,
     reachIn: Number(d.fullyExtended) > d.depth ? Number(d.fullyExtended) : null, rotation: turn, publishedWidth: d.width,
-    seatWidth: d.seatWidth || null, seatDepth: d.seatDepth || null, seats: Number(row.seatCushions) || null, consoleWidth: Number(row.consoleWidth) || null, chaiseBodyDepth: Number(row.chaiseBodyDepth) || null, config: {}, dimensionsLabel: '',
+    seatWidth: d.seatWidth || null, seatDepth: d.seatDepth || null, seats: Number(row.seatCushions) || null, consoleWidth: Number(row.consoleWidth) || null, chaiseBodyDepth: Number(row.chaiseBodyDepth) || null, wallClearanceIn: Number(row.wallClearanceIn) || null, config: {}, dimensionsLabel: '',
   };
 }
