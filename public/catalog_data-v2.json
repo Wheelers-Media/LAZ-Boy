@@ -1057,7 +1057,8 @@
               "depth": 40,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "8BU",
@@ -1076,7 +1077,8 @@
               "depth": 40,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "8C0",
@@ -1114,7 +1116,8 @@
               "depth": 40,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "8SU",
@@ -1133,7 +1136,8 @@
               "depth": 40,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "8SC",
@@ -1305,7 +1309,8 @@
               "depth": 38.5,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "8BU",
@@ -1324,7 +1329,8 @@
               "depth": 38.5,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "8C0",
@@ -1364,7 +1370,8 @@
               "height": 42
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 1
         },
         {
           "code": "8SU",
@@ -1383,7 +1390,8 @@
               "depth": 38.5,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "8SC",
@@ -1557,7 +1565,8 @@
               "depth": 42,
               "height": 38
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60B",
@@ -1576,7 +1585,8 @@
               "depth": 42,
               "height": 38
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6CC",
@@ -1617,7 +1627,8 @@
               "depth": 42,
               "height": 38
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60L",
@@ -1637,7 +1648,8 @@
               "height": 38
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 1
         },
         {
           "code": "60R",
@@ -1657,7 +1669,8 @@
               "height": 38
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -1981,7 +1994,8 @@
               "height": 42
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 1
         },
         {
           "key": "RA_recliner",
@@ -2019,7 +2033,8 @@
               "height": 42
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 1
         },
         {
           "key": "LA_chaise",
@@ -2056,7 +2071,8 @@
               "depth": 67,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "RA_chaise",
@@ -2093,7 +2109,8 @@
               "depth": 67,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "storage_console",
@@ -2170,7 +2187,8 @@
               "height": 42
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 1
         },
         {
           "key": "armless_chair",
@@ -2189,7 +2207,8 @@
               "height": 42
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 1
         },
         {
           "key": "LA_reclining_loveseat",
@@ -2227,7 +2246,8 @@
               "height": 42
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 2
         },
         {
           "key": "RA_reclining_loveseat",
@@ -2265,7 +2285,8 @@
               "height": 42
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 2
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -2687,7 +2708,8 @@
               "depth": 63.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6SL",
@@ -2700,7 +2722,8 @@
               "depth": 63.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60A",
@@ -2713,7 +2736,8 @@
               "depth": 38.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60B",
@@ -2726,7 +2750,8 @@
               "depth": 38.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60C",
@@ -2769,7 +2794,8 @@
               "depth": 38,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60D",
@@ -2782,7 +2808,8 @@
               "depth": 38.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "60E",
@@ -2795,7 +2822,8 @@
               "depth": 38.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "6SP",
@@ -2809,7 +2837,8 @@
               "depth": 38,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "6MM",
@@ -2822,7 +2851,8 @@
               "depth": 38,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "60L",
@@ -2835,7 +2865,8 @@
               "depth": 63.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60R",
@@ -2848,7 +2879,8 @@
               "depth": 63.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -3683,7 +3715,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "key": "RA_reclining_loveseat",
@@ -3720,7 +3753,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "key": "corner_wedge",
@@ -3777,7 +3811,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "armless_chair",
@@ -3795,7 +3830,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "LA_chaise",
@@ -3832,7 +3868,8 @@
               "depth": 68,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "RA_chaise",
@@ -3869,7 +3906,8 @@
               "depth": 68,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "storage_console",
@@ -3924,7 +3962,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "RA_recliner",
@@ -3961,7 +4000,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -4396,7 +4436,8 @@
               "depth": 64,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6SC",
@@ -4422,7 +4463,8 @@
               "depth": 64,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60A",
@@ -4435,7 +4477,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60B",
@@ -4448,7 +4491,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60C",
@@ -4491,7 +4535,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60D",
@@ -4504,7 +4549,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "60E",
@@ -4517,7 +4563,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "6SP",
@@ -4531,7 +4578,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "6MM",
@@ -4544,7 +4592,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "60L",
@@ -4557,7 +4606,8 @@
               "depth": 64,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60R",
@@ -4570,7 +4620,8 @@
               "depth": 64,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_note": "Overall sizes of the arrangements printed on the web tear pad (checked 2026-11-30).",
@@ -5201,7 +5252,8 @@
               "depth": 39.5,
               "height": 41.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "RA_recliner",
@@ -5238,7 +5290,8 @@
               "depth": 39.5,
               "height": 41.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "LA_reclining_loveseat",
@@ -5275,7 +5328,8 @@
               "depth": 39.5,
               "height": 41.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "key": "RA_reclining_loveseat",
@@ -5312,7 +5366,8 @@
               "depth": 39.5,
               "height": 41.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "key": "corner_wedge",
@@ -5370,7 +5425,8 @@
               "depth": 39.5,
               "height": 41.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "armless_chair",
@@ -5388,7 +5444,8 @@
               "depth": 39.5,
               "height": 41.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "storage_console",
@@ -5444,7 +5501,8 @@
               "depth": 68,
               "height": 41.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "RA_chaise",
@@ -5481,7 +5539,8 @@
               "depth": 68,
               "height": 41.5
             }
-          }
+          },
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_note": "Overall sizes of the arrangements printed on the web tear pad (checked 2026-11-30).",
@@ -5538,7 +5597,8 @@
               "height": 37
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 2
         },
         {
           "code": "60X",
@@ -5554,7 +5614,8 @@
               "height": 37
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 2
         },
         {
           "code": "60Y",
@@ -5570,7 +5631,8 @@
               "height": 37
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 2
         },
         {
           "code": "60Z",
@@ -5586,7 +5648,8 @@
               "height": 37
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 2
         },
         {
           "code": "610",
@@ -5612,7 +5675,8 @@
               "depth": 36,
               "height": 34
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "240",
@@ -5926,7 +5990,8 @@
               "depth": 38.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6AL",
@@ -5964,7 +6029,8 @@
               "depth": 38.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6AR",
@@ -6039,7 +6105,8 @@
               "height": 37
             }
           },
-          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "seat_cushions": 1
         },
         {
           "code": "6MM",
@@ -6057,7 +6124,8 @@
               "depth": 38.5,
               "height": 37
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "240",
@@ -6308,7 +6376,8 @@
               "depth": 42,
               "height": 38
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60B",
@@ -6321,7 +6390,8 @@
               "depth": 42,
               "height": 38
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60L",
@@ -6334,7 +6404,8 @@
               "depth": 66.5,
               "height": 38
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60R",
@@ -6347,7 +6418,8 @@
               "depth": 66.5,
               "height": 38
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6CC",
@@ -6376,7 +6448,8 @@
               "depth": 42,
               "height": 38
             }
-          }
+          },
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -6697,7 +6770,8 @@
               "depth": 66.5,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "44C",
@@ -6748,7 +6822,8 @@
               "depth": 66.5,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "M44",
@@ -6761,7 +6836,8 @@
               "depth": 38,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "armless_recliner",
@@ -6797,7 +6873,8 @@
               "depth": 38,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "reclining_chair_and_a_half",
@@ -6833,7 +6910,8 @@
               "depth": 38,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "storage_console",
@@ -6887,7 +6965,8 @@
               "depth": 38,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "RA_recliner",
@@ -6923,7 +7002,8 @@
               "depth": 38,
               "height": 43
             }
-          }
+          },
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -7060,19 +7140,22 @@
           "code": "71U",
           "key": "power_chair",
           "name": "Power Chair with Power Headrest",
-          "dimensions_text": "34\" H × 48\" W × 40\" D"
+          "dimensions_text": "34\" H × 48\" W × 40\" D",
+          "seat_cushions": 1
         },
         {
           "code": "7EU",
           "key": "RA_power_loveseat",
           "name": "Power Right Side Sitting Loveseat with Power Headrest",
-          "dimensions_text": "34\" H × 69\" W × 40\" D"
+          "dimensions_text": "34\" H × 69\" W × 40\" D",
+          "seat_cushions": 2
         },
         {
           "code": "7DU",
           "key": "LA_power_loveseat",
           "name": "Power Left Side Sitting Loveseat with Power Headrest",
-          "dimensions_text": "34\" H × 69\" W × 40\" D"
+          "dimensions_text": "34\" H × 69\" W × 40\" D",
+          "seat_cushions": 2
         },
         {
           "code": "7C0",
@@ -7090,25 +7173,29 @@
           "code": "7SU",
           "key": "armless_power_recliner",
           "name": "Power Armless Recliner with Power Headrest",
-          "dimensions_text": "34\" H × 29\" W × 40\" D"
+          "dimensions_text": "34\" H × 29\" W × 40\" D",
+          "seat_cushions": 1
         },
         {
           "code": "7M0",
           "key": "armless_power_chair",
           "name": "Power Armless Chair",
-          "dimensions_text": "34\" H × 29\" W × 40\" D"
+          "dimensions_text": "34\" H × 29\" W × 40\" D",
+          "seat_cushions": 1
         },
         {
           "code": "7AU",
           "key": "LA_power_recliner",
           "name": "Power Left Side Sitting Recliner with Power Headrest",
-          "dimensions_text": "34\" H × 39.5\" W × 40\" D"
+          "dimensions_text": "34\" H × 39.5\" W × 40\" D",
+          "seat_cushions": 1
         },
         {
           "code": "7BU",
           "key": "RA_power_recliner",
           "name": "Power Right Side Sitting Recliner with Power Headrest",
-          "dimensions_text": "34\" H × 39.5\" W × 40\" D"
+          "dimensions_text": "34\" H × 39.5\" W × 40\" D",
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -7220,19 +7307,22 @@
           "code": "71U",
           "key": "power_chair",
           "name": "Power Chair with Power Headrest",
-          "dimensions_text": "40\" H × 39\" W × 38\" D"
+          "dimensions_text": "40\" H × 39\" W × 38\" D",
+          "seat_cushions": 1
         },
         {
           "code": "7BU",
           "key": "RA_power_recliner",
           "name": "Power Right-Side Sitting Recliner with Power Headrest",
-          "dimensions_text": "40\" H × 37\" W × 38\" D"
+          "dimensions_text": "40\" H × 37\" W × 38\" D",
+          "seat_cushions": 1
         },
         {
           "code": "7AU",
           "key": "LA_power_recliner",
           "name": "Power Left-Side Sitting Recliner with Power Headrest",
-          "dimensions_text": "40\" H × 37\" W × 38\" D"
+          "dimensions_text": "40\" H × 37\" W × 38\" D",
+          "seat_cushions": 1
         },
         {
           "code": "7C0",
@@ -7256,13 +7346,15 @@
           "code": "7SU",
           "key": "armless_power_recliner",
           "name": "Power Armless Recliner with Power Headrest",
-          "dimensions_text": "40\" H × 29\" W × 38\" D"
+          "dimensions_text": "40\" H × 29\" W × 38\" D",
+          "seat_cushions": 1
         },
         {
           "code": "7M0",
           "key": "armless_chair",
           "name": "Armless Chair",
-          "dimensions_text": "40\" H × 29\" W × 38\" D"
+          "dimensions_text": "40\" H × 29\" W × 38\" D",
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -7375,7 +7467,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60B",
@@ -7394,7 +7487,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60D",
@@ -7407,7 +7501,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "60E",
@@ -7420,7 +7515,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "6CC",
@@ -7475,7 +7571,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6MM",
@@ -7488,7 +7585,8 @@
               "depth": 39,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 2
         },
         {
           "code": "60L",
@@ -7507,7 +7605,8 @@
               "depth": 64,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "60R",
@@ -7526,7 +7625,8 @@
               "depth": 64,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6SL",
@@ -7545,7 +7645,8 @@
               "depth": 64,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6SR",
@@ -7564,7 +7665,8 @@
               "depth": 64,
               "height": 37.5
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "6SC",
@@ -8049,7 +8151,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "RA_recliner",
@@ -8085,7 +8188,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "44C",
@@ -8136,7 +8240,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "code": "M44",
@@ -8149,7 +8254,8 @@
               "depth": 40,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "storage_console",
@@ -8203,7 +8309,8 @@
               "depth": 65.5,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         },
         {
           "key": "RA_reclining_chaise",
@@ -8239,7 +8346,8 @@
               "depth": 65.5,
               "height": 42
             }
-          }
+          },
+          "seat_cushions": 1
         }
       ],
       "configuration_diagram_dimension_labels_in": [

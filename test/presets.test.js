@@ -52,3 +52,18 @@ test('Wilmette builds both tear-pad L-shapes: the leg starts at the front of the
     assert.equal(validateSectionalStudioLayout(items, big, catalog).valid, true, kind);
   }
 });
+
+test('seat cushion counts come from the catalog, not a 24" estimate', () => {
+  const seats = (model, code) => {
+    const profile = catalog.product_profiles.find((p) => String(p.model_code) === model);
+    const piece = profile.pieces.find((p) => p.code === code || p.variants?.some((v) => v.code === code));
+    return createItem({ ...piece, prefix: code }, profile, 0, 0, 0, code).seatCushions;
+  };
+  assert.equal(seats('603', '60W'), 2, 'Wilmette 60W: two cushions plus its corner seat');
+  assert.equal(seats('603', '60Z'), 2);
+  assert.equal(seats('494', '6MM'), 2, 'armless loveseat');
+  assert.equal(seats('638', '60D'), 2, 'loveseat');
+  assert.equal(seats('663', '60A'), 1, 'wide sitting chair is still one seat');
+  assert.equal(seats('811', '8AU'), 1, 'power recliner');
+  assert.equal(seats('800', '445'), 1, 'chair and a half');
+});
