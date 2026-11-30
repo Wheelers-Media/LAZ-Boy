@@ -151,7 +151,9 @@ export function validateSectionalStudioLayout(items, room, catalog) {
       // that arm is on the right of the drawing, so a left-arm piece joins its neighbour on the left of the drawing.
       const leftConnection = { 0: 'left', 90: 'up', 180: 'right', 270: 'down' }[rotation];
       const rightConnection = { 0: 'right', 90: 'down', 180: 'left', 270: 'up' }[rotation];
-      const expected = role === 'left' ? leftConnection : rightConnection;
+      // A sofa with an attached corner joins only at the front of its corner seat (Wilmette 60W/60X).
+      const frontConnection = { 0: 'down', 90: 'left', 180: 'up', 270: 'right' }[rotation];
+      const expected = /attached_corner/i.test(String(piece.key || '')) ? frontConnection : role === 'left' ? leftConnection : rightConnection;
       if (neighbors.length === 1 && neighbors[0].direction !== expected) errors.push(`${piece.code} ${role === 'left' ? 'left-arm' : 'right-arm'} piece is facing the wrong direction for this end.`);
       if (role === 'left' && neighbors.some(({ index: n }) => category(pieces[n]) === 'left')) errors.push('Left-arm terminal pieces cannot join each other.');
       if (role === 'right' && neighbors.some(({ index: n }) => category(pieces[n]) === 'right')) errors.push('Right-arm terminal pieces cannot join each other.');

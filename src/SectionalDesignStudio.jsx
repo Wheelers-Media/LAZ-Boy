@@ -28,8 +28,9 @@ function PieceArt({ item }) {
   const sitterRightArm = ['seat', 'arm-right', 'chaise-right'].includes(kind);
   const leftArm = sitterRightArm; // arm drawn at the drawing's left edge
   const rightArm = sitterLeftArm; // arm drawn at the drawing's right edge
-  const from = leftArm ? arm : 0;
-  const to = w - (rightArm ? arm : 0);
+  // A sofa with an attached corner: the back wraps around its corner end.
+  const from = leftArm ? arm : item.attachedCorner === 'left' ? back : 0;
+  const to = w - (rightArm ? arm : item.attachedCorner === 'right' ? back : 0);
   const seatCount = Math.max(1, Math.round((to - from) / 24));
   const seatWidth = (to - from) / seatCount;
   const cushion = (index) => <rect key={index} className="fp-cushion" x={from + index * seatWidth + 0.8} y={back + 0.8} width={seatWidth - 1.6} height={d - back - 1.6} rx="2.5" />;
@@ -59,6 +60,7 @@ function PieceArt({ item }) {
       <path className="fp-cushion fp-corner" d={halfA} /><path className="fp-cushion fp-corner" d={halfB} /></g>;
   }
   return <g><rect className="fp-body" width={w} height={d} rx="3" /><rect className="fp-back" width={w} height={back} rx="2" />
+    {item.attachedCorner && <rect className="fp-back" x={item.attachedCorner === 'left' ? 0 : w - back} width={back} height={d} rx="2" />}
     {leftArm && <rect className="fp-arm" width={arm} height={d} rx="2" />}{rightArm && <rect className="fp-arm" x={w - arm} width={arm} height={d} rx="2" />}
     {Array.from({ length: seatCount }, (_, index) => cushion(index))}
     {recliner && <path className="fp-stitch" d={`M${(from + to) / 2 - 5} ${d - 7}l5 4l5 -4`} />}</g>;

@@ -1,0 +1,42 @@
+# Sectional tear pads from la-z-boy.com (checked 2026-11-30)
+
+The PDFs were read through Firecrawl. They could not be saved as files, because the workspace's network blocks
+la-z-boy.com. Each link opens the current tear pad.
+
+| Model | Tear pad |
+| --- | --- |
+| 811 Acadia | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-acadia.pdf |
+| 812 Armitage | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-armitage.pdf |
+| 665 Alani | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-alani.pdf |
+| 769 Ava | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-ava.pdf |
+| 638 Charlie | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-charlie.pdf |
+| 494 Collins | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-collins.pdf |
+| 521 James | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-james.pdf |
+| 759 Maddox | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-maddox.pdf |
+| 694 Meyer | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-meyer.pdf |
+| 800 Palmer | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-palmer.pdf |
+| 663 Paxton | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-paxton.pdf |
+| 632 Tahoe | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-tahoe.pdf |
+| 724 Trouper | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-trouper.pdf |
+| 603 Wilmette | https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-wilmette.pdf |
+
+## Coverage
+- All 14 modular sectionals on la-z-boy.com are in the Sectional Studio. Lakewood (942) and Cuyahoga (958) are also in
+  the app, but they are not on the site or in the April 2026 Product Information Guide.
+- The Canadian April 2026 guide has no true sectional families that the app is missing. Its other models with consoles
+  or chaises are reclining sofa/loveseat groups, not modular sectionals.
+- The older tear pads that still turn up online (Devon, Dillon, Bexley, Edie, Reese, the Colby duo sectional) are for
+  models that are not in the April 2026 guide, so they were not added.
+
+## Corner sizes checked against the tear pad arrangements
+The run of a corner along each wall is half the guide's Wall Space figure. The tear pad's overall sizes confirm it:
+Trouper 46 (44A 30 + SC4 14.5 + 46 = 90.5), Acadia 50 (8M0 35 + 8AU 44.5 + 50 = 129.5), Armitage 50, Maddox 46,
+James 44, Meyer 60C 49 and 6CC 39, Paxton 6CC 42, Collins 60C 49.
+
+## Where the web tear pad and the April 2026 guide disagree (the app follows the guide)
+- Ava 44D/44E loveseat width: tear pad 57", guide 54.5". The Ava 44C corner: tear pad 39" deep, and its arrangements imply
+  88" of wall space; the guide says 41" deep with 91" of wall space. The guide's figure draws the corner 1.5" longer
+  on each wall.
+- Alani 60L/60R chaise depth: tear pad 64", guide 66".
+- James SC4 console depth: tear pad 37.5", guide 38.5". James 44C depth: tear pad 39", guide 39.5".
+- Wilmette height: tear pad 37", guide 34".

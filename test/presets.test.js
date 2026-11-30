@@ -39,3 +39,16 @@ test('corner units keep the guide shape: Rounded Corner Units curve, 90 Degree C
   for (const [model, code] of [['494', '6CC'], ['632', '6CC'], ['665', '6CC']]) assert.equal(corner(model, code).cornerShape, 'square', `${model} ${code}`);
   assert.equal(corner('942', '7C0').cornerShape, null, 'Lakewood is not in the April 2026 guide, so its shape stays unknown');
 });
+
+test('Wilmette builds both tear-pad L-shapes: the leg starts at the front of the attached corner (109.5" legs)', () => {
+  const profile = catalog.product_profiles.find((p) => p.model_code === '603');
+  const pieces = sectionalPiecesForFamily(catalog, 'Stationary', '603');
+  for (const [kind, codes] of [['l-standard', ['60W', '60Z']], ['l-mirror', ['60X', '60Y']]]) {
+    const items = presetItems(kind, profile, pieces, big);
+    assert.deepEqual(items.map((item) => item.code), codes, kind);
+    const [run, leg] = items;
+    assert.equal(run.width, 107);
+    assert.equal(leg.y - run.y + leg.height, 109.5, `${kind} leg runs 36" + 73.5"`);
+    assert.equal(validateSectionalStudioLayout(items, big, catalog).valid, true, kind);
+  }
+});

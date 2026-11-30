@@ -1277,7 +1277,9 @@
             13
           ]
         }
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-acadia.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "812",
@@ -1524,7 +1526,9 @@
             null
           ]
         }
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-armitage.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "665",
@@ -1925,7 +1929,9 @@
           }
         ],
         "note": "Retain this manufacturer catalog snapshot alongside the tear pad and Product Information Guide; do not overwrite conflicting dimensions or infer fit/capacity."
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-alani.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "769",
@@ -2646,7 +2652,9 @@
             null
           ]
         }
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-ava.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "638",
@@ -3597,7 +3605,9 @@
           }
         ],
         "note": "Retain this manufacturer catalog snapshot alongside the tear pad and Product Information Guide; do not overwrite conflicting dimensions or infer fit/capacity."
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-charlie.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "724",
@@ -4336,7 +4346,9 @@
             30
           ]
         }
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-trouper.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "494",
@@ -4346,7 +4358,7 @@
       "source_document_code": "MP0073",
       "source_document_footer_date": "07/01/25",
       "source_document_market": "Not specified in supplied tear-pad text",
-      "product_description": "The tear pad describes Collins as a casual-yet-classic, versatile sectional with simple lines, rolled arms, deep, wide seats, and a wide selection of pieces for custom room layouts.",
+      "product_description": "Collins is a casual-yet-classic sectional with simple lines, rolled arms and deep, wide seats, with a wide selection of pieces for any size room.",
       "catalog_model": {
         "category": "Stationary Modular Sectional",
         "scale": "Not specified in tear pad",
@@ -4550,7 +4562,7 @@
           }
         }
       ],
-      "configuration_diagram_dimension_note": "The supplied text extraction contains sectional arrangement diagrams, but it does not preserve reliable mappings between the footprint labels and specific configurations. No arrangement footprint is assigned.",
+      "configuration_diagram_dimension_note": "Overall sizes of the arrangements printed on the web tear pad (checked 2026-11-30).",
       "fit_specs_verified": false,
       "product_guide_measurements": {
         "source": "APRIL 2026 - PRODUCT INFORMATION GUIDE.xlsx",
@@ -5109,7 +5121,15 @@
           }
         ],
         "note": "Retain this manufacturer catalog snapshot alongside the tear pad and Product Information Guide; do not overwrite conflicting dimensions or infer fit/capacity."
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-collins.pdf",
+      "web_tearpad_checked": "2026-11-30",
+      "configuration_diagram_dimension_labels_in": [
+        "105.5 x 144.5",
+        "119.5 x 105.5",
+        "128",
+        "115.5 x 105.5"
+      ]
     },
     {
       "model_code": "521",
@@ -5119,7 +5139,7 @@
       "source_document_code": "MP0521",
       "source_document_footer_date": "06/01/24",
       "source_document_market": "Not specified; the tear-pad footer lists la-z-boy.com",
-      "product_description": "The tear pad describes James as a reclining sectional with individually selected pieces, customizable arrangements, and optional power reclining.",
+      "product_description": "James is a reclining sectional with bucket seats, chaise legrests, pillow-top arms and tall stitched pillow backs. Build it piece by piece, with manual or power recline.",
       "catalog_model": {
         "category": "La-Z-Time Modular Sectional",
         "scale": "Not specified in tear pad",
@@ -5451,8 +5471,18 @@
           }
         }
       ],
-      "configuration_diagram_dimension_note": "The extracted tear-pad text includes additional arrangement diagrams, but does not preserve reliable mappings between the total footprint labels and specific layouts. No arrangement footprint is assigned.",
-      "fit_specs_verified": false
+      "configuration_diagram_dimension_note": "Overall sizes of the arrangements printed on the web tear pad (checked 2026-11-30).",
+      "fit_specs_verified": false,
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-james.pdf",
+      "web_tearpad_checked": "2026-11-30",
+      "configuration_diagram_dimension_labels_in": [
+        "105 x 115",
+        "100.5 x 105",
+        "119.5 x 100.5",
+        "100.5 x 115",
+        "115 x 100.5",
+        "128.5 x 100.5"
+      ]
     },
     {
       "model_code": "603",
@@ -5465,7 +5495,7 @@
       "additional_source": "LZB_Retail April 2026 Upholstery Pricebook.pdf",
       "additional_source_edition": "26-04-AC-F",
       "additional_source_issue_date": "April 23, 2026",
-      "product_description": "The tear pad describes Wilmette as a modern stationary collection with clean, tailored lines, loose back cushions, casual simplicity, and a modest footprint.",
+      "product_description": "Wilmette is a modern stationary sectional with clean, tailored lines, loose back cushions and a modest footprint for smaller rooms.",
       "catalog_model": {
         "category": "Stationary Sofa Suite",
         "scale": "Not specified in supplied documents",
@@ -5824,7 +5854,14 @@
           }
         ],
         "note": "Retain this manufacturer catalog snapshot alongside the tear pad and Product Information Guide; do not overwrite conflicting dimensions or infer fit/capacity."
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-wilmette.pdf",
+      "web_tearpad_checked": "2026-11-30",
+      "configuration_diagram_dimension_labels_in": [
+        "107 x 109.5",
+        "109.5 x 107"
+      ],
+      "configuration_diagram_dimension_note": "Overall sizes of the arrangements printed on the web tear pad (checked 2026-11-30)."
     },
     {
       "model_code": "632",
@@ -5837,7 +5874,7 @@
       "additional_source": "LZB_Retail April 2026 Upholstery Pricebook.pdf",
       "additional_source_edition": "26-04-AC-F",
       "additional_source_issue_date": "April 23, 2026",
-      "product_description": "The tear pad describes Tahoe as a modern stationary collection with expansive box-border seat cushions, broad loose back cushions, bold track arms with hidden storage and charging, and mix-and-match pieces.",
+      "product_description": "Tahoe is a modern stationary sectional with expansive box-border seats, broad loose back cushions and bold track arms with hidden storage and charging.",
       "catalog_model": {
         "category": "Stationary Modular Sectional",
         "scale": "Not specified in supplied documents",
@@ -6203,7 +6240,9 @@
           }
         ],
         "note": "Retain this manufacturer catalog snapshot alongside the tear pad and Product Information Guide; do not overwrite conflicting dimensions or infer fit/capacity."
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-tahoe.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "663",
@@ -6213,7 +6252,7 @@
       "source_document_code": "TS0043",
       "source_document_footer_date": "06/01/24",
       "source_document_market": "Not specified; tear-pad footer lists la-z-boy.com",
-      "product_description": "The tear pad describes Paxton as a comfortably casual sectional with wide arms, deep seats, clean lines, and crisp welt trim, with modular pieces for customizable room layouts.",
+      "product_description": "Paxton is a comfortably casual sectional with wide arms, deep seats, clean lines and crisp welt trim, with modules for rooms of any size.",
       "catalog_model": {
         "category": "Stationary Modular Sectional",
         "scale": "Not specified in tear pad",
@@ -6564,7 +6603,9 @@
           }
         ],
         "note": "Retain this manufacturer catalog snapshot alongside the tear pad and Product Information Guide; do not overwrite conflicting dimensions or infer fit/capacity."
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-paxton.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "800",
@@ -6575,7 +6616,7 @@
       "source_document_filename_date": "11-20-2025",
       "source_document_footer_date": "08/01/25",
       "source_document_market": "Not specified; tear-pad footer lists la-z-boy.com",
-      "product_description": "The tear pad describes Palmer as having simple styling, laid-back loungey energy, a chunky padded arm, a wide waterfall chaise seat, and a pillowy back cushion, with reclining comfort.",
+      "product_description": "Palmer has simple, laid-back styling: a chunky padded arm, a wide waterfall chaise seat and a pillowy back cushion, with reclining comfort.",
       "source_text_extraction": "44Q/U4Q/X4Q-800 Left-Arm Sitting Reclining Chaise 44C-800 Rounded Corner Unit The simple styling has laid-back, loungey energy that feels fresh. Its chunky padded arm, wide waterfall chaise seat, and pillowy back cushion offer reclining comfort you can sink into. Palmer 44V/U4V/X4V-800 Right-Arm Sitting Reclining Chaise M44-800 Armless Chair U4S/X4S-800 (Power) 44S-800 (Non-Power) Armless Recliner U45/X45-800 (Power) 445-800 (Non-Power) Reclining Chair & a Half SC4-800 Storage Console 44A/U4A/X4A-800 Left-Arm Sitting Recliner 44B/U4B/X4B-800 Right-Arm Sitting Recliner 44C M44 M44 44B 44C 44C 44C 44S M44 44S M44 44A 44V 44B 44A M44 M44 44B 44B 44A 44A 44C 44C 44S 44S M44 M44 M44 44Q 44B 44B 44A 44V M44 44A 122\" 136.5\" 136.5\" 136.5\" 118.5\" 136.5\" 150\" 122\" 136.5\" 42.5\" 42.5\" 42.5\" 99.5\" 64\" 64\" 64\" 64\" 64\" 64\" 64\" 64\" 64\" 64\" 64\" 64\" 44Q 42.5\" 76.5\" 136.5\" 122\" 122\" 122\" 76.5\" 76.5\" SC4 SC4 SC4 SC4 SC4 SC4 SC4 155.5\" 76.5\" U4A/X4A-800 (Power) 44A-800 (Non-Power) Left-Arm Sitting Recliner 43\" H x 42.5\" W x 38\" D U4B/X4B-800 (Power) 44B-800 (Non-Power) Right-Arm Sitting Recliner 43\" H x 42.5\" W x 38\" D 46\" 46\" 04C 40D 40E 04M 40S 40B 04Q 04V 4CS 4CN 4CW 40A 9CC 90M 44C-800 Rounded Corner Unit 43\" H X 59\" W X 38\" D SC4-800 Storage Console 38.5\" H X 14.5\" W X 38.5\" D M44-800 Armless Chair 43\" H X 33.5\" W X 38\" D U4S/X4S-800 (Power) 44S-800 (Non-Power) Armless Recliner 43\" H X 33.5\" W X 38\" D U4Q/X4Q-800 (Power) 44Q-800 (Non-Power) Left-Arm Sitting Reclining Chaise 43\" H X 42.5\" W X 66.5\" D U4V/X4V-800 (Power) 44V-800 (Non-Power) Right-Arm Sitting Reclining Chaise 43\" H x 42.5\" W x 66.5\" D U45/X45-800 (Power) 445-800 (Non-Power) Reclining Chair & a Half 43\" H X 54.5\" W X 38\" D Choose an arrangement shown below, or create the one that suits your home. La-Z-Boy products are handcrafted and variations from standard dimensions and appearance can occur. MP0108 8/1/25© 2025 La-Z-Boy Incorporatedla-z-boy.com",
       "catalog_model": {
         "category": "La-Z-Time Modular Sectional",
@@ -6950,7 +6991,9 @@
       "arrangement_dimension_extraction_note": "Arrangement code sequences and dimensions are retained as extracted source text because the extraction does not preserve a dependable mapping from individual dimension labels to each arrangement.",
       "assembly_note": "Choose an arrangement shown below, or create the one that suits your home.",
       "handcrafted_variation_note": "La-Z-Boy products are handcrafted and variations from standard dimensions and appearance can occur.",
-      "fit_specs_verified": false
+      "fit_specs_verified": false,
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-palmer.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "942",
@@ -7268,7 +7311,7 @@
       "source_document_code": "TS0040",
       "source_document_footer_date": "07/01/25",
       "source_document_market": "Not specified; tear-pad footer lists la-z-boy.com",
-      "product_description": "The tear pad describes Meyer as a casual sectional with a simple, fresh silhouette, updated track arms, crisp welt detail, rich wood legs, plush box-border seats, and configurable pieces.",
+      "product_description": "Meyer is a casual sectional with a fresh silhouette, track arms, crisp welt detail, rich wood legs and plush box-border seats, from a chaise to a corner cuddler.",
       "source_text_extraction": "6SR-694 Right-Arm Sitting Chaise with Storage 6SL-694 Left-Arm Sitting Chaise with Storage Consider our Meyer sectional as the foundation piece of your new favorite space. The simple but fresh silhouette, accentuated by updated track arms, crisp welt detail and rich wood legs, adds a contemporary touch to Meyer's casual style. Plush box border seats, and a choice of comfy configurations, make Meyer a must for relaxing. 60A-694 Left-Arm Sitting Chair 60D-694 Left-Arm Sitting Loveseat 60E-694 Right-Arm Sitting Loveseat 60B-694 Right-Arm Sitting Chair 6CC-694 Corner 60C-694 Corner 60M-694 Armless Chair 6MM-694 Armless Loveseat 60L-694 Left-Arm Sitting Chaise 60R-694 Right-Arm Sitting Chaise 6SC-694 Storage Console Meyer 60D 6SR 94\" 64\" 39\" 39\" 128\" 104\" 39\" 60M 60C 60D 60E 39\" 114\" 143\" 64\" 31\" 60M60C 60A 6MM 39\" 133\" 64\" 31\" 60D6CC 60R 94\" 39\" 6SL 64\" 94” 126\" 60M 60M 39\" 39\" 60E 6CC 6SL 64\" 94” 141\" 39\" 39\" 60E 6CC 6SC 60R 94\" 64” 128\" 60M 60M 39\" 31\" 60D 6CC 6SC 6SC 6SL 64\" 104” 122\" 60M 39\" 39\" 60E 60C 6MM 60R 161\" 80\" 64\" 39\" 60C 60B 6MM 39\" 6SC 6SL 6MM 60M-694 Armless Chair 37.5\" H x 24\" W x 39\" D 6MM-694 Armless Loveseat 37.5\" H x 63\" W x 39\" D 60D-694 Left-Arm Sitting Loveseat 37.5\" H x 55\" W x 39\" D 60E-694 Right-Arm Sitting Loveseat 37.5\" H x 55\" W x 39\" D 39\" 39\" 9CC 9EP 9DP 90M6CC-694 Corner 37.5\" H x 53\" W x 39\" D 9CC 9EP 9DP 90M 49\" 49\" 60C-694 Corner 37.5\" H x 67\" W x 39\" D9CC 9EP 9DP 90M 60L-694 Left-Arm Sitting Chaise 37.5\" H x 31\" W x 64\" D 9CC 9EP 9DP 90M 6SL-694 Left-Arm Sitting Chaise with Storage 37.5\" H x 39\" W x 64\" D 9CC 9EP 9DP 90M 60R-694 Right-Arm Sitting Chaise 37.5\" H x 31\" W x 64\" D 9CC 9EP 9DP 90M 6SR-694 Right-Arm Sitting Chaise with Storage 37.5\" H x 39\" W x 64\" D Choose an arrangement shown below, or create the one that suits your home. La-Z-Boy products are handcrafted and variations from standard dimensions and appearance can occur. TS0040 07/01/25© 2025 La-Z-Boy Incorporatedla-z-boy.com 9CC 90M 6SC-694 Storage Console 25.5\" H x 10\" W x 38.5\" D 60B-694 Right-Arm Sitting Chair 37.5\" H x 31\" W x 39\" D 60A-694 Left-Arm Sitting Chair 37.5\" H x 31\" W x 39\" D",
       "catalog_model": {
         "category": "Stationary Modular Sectional",
@@ -7913,7 +7956,9 @@
           }
         ],
         "note": "Retain this manufacturer catalog snapshot alongside the tear pad and Product Information Guide; do not overwrite conflicting dimensions or infer fit/capacity."
-      }
+      },
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-meyer.pdf",
+      "web_tearpad_checked": "2026-11-30"
     },
     {
       "model_code": "759",
@@ -8366,7 +8411,9 @@
         "diagram_verification_note": "The second supplied photo was used to read the eight layout footprints and associate callout codes with each drawing; full zoomed image files are not stored alongside this local JSON catalog."
       },
       "handcrafted_variation_note": "La-Z-Boy products are handcrafted and variations from standard dimensions and appearance can occur.",
-      "fit_specs_verified": false
+      "fit_specs_verified": false,
+      "web_tearpad_url": "https://content.la-z-boy.com/productassets/productconfigurations/tearpads/tearpad-maddox.pdf",
+      "web_tearpad_checked": "2026-11-30"
     }
   ],
   "cover_cap_codes": [

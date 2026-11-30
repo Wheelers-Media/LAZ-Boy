@@ -46,6 +46,12 @@ function guideWallSpace(profile, code) {
   return value > 0 ? value : null;
 }
 
+/**
+ * A sofa that includes its own corner (Wilmette 60W/60X) closes one end with the corner seat. In the drawing frame the sitter's
+ * left-arm piece keeps its arm at the drawing's right, so its corner is at the drawing's left; the right-arm piece is the reverse.
+ */
+export const attachedCornerSide = (key = '') => (/attached_corner/i.test(key) ? (/^RA_/.test(key) ? 'right' : 'left') : null);
+
 export function createItem(piece, profile, x, y, rotation = 0, code, options = {}) {
   const source = profile.pieces.find((entry) => entry.key === piece.key);
   const parsed = parsePieceDimensions(source?.dimensions_text);
@@ -72,7 +78,7 @@ export function createItem(piece, profile, x, y, rotation = 0, code, options = {
     modelCode: String(profile.model_code), modelName: profile.model_name, family: profile.sectional_family,
     key: piece.key, name: piece.name, code: code || piece.variants?.[0]?.code || String(piece.prefix || '').split('/')[0].trim(),
     x, y, width: box.width, height: box.height, baseWidth: footprint.width, baseHeight: footprint.depth, heightIn: size.height,
-    attachIn: corner ? Math.min(size.depth, cornerReach) : null, cornerShape: corner ? (source?.corner_shape || null) : null, publishedWidth: size.width, reachSource: corner ? (wallSpace ? 'wall-space' : 'estimated') : null, mirror: Boolean(options.mirror),
+    attachIn: corner ? Math.min(size.depth, cornerReach) : null, attachedCorner: attachedCornerSide(piece.key), cornerShape: corner ? (source?.corner_shape || null) : null, publishedWidth: size.width, reachSource: corner ? (wallSpace ? 'wall-space' : 'estimated') : null, mirror: Boolean(options.mirror),
     rotation: turn, dimensionsLabel: source?.dimensions_text || '', sizeSource: guided ? 'guide' : 'catalog', reachIn: reach, kind,
   };
 }
@@ -302,7 +308,22 @@ export function presetItems(kind, profile, pieces, room) {
   const size = (piece, rotation = 0) => { const item = make(piece, 0, 0, rotation); return item && { width: item.width, height: item.height }; };
   let items;
 
-  if (kind === 'l-standard' || kind === 'l-console') {
+  const attachedLeft = pieces.find((piece) => attachedCornerSide(piece.key) === 'left');
+  const attachedRight = pieces.find((piece) => attachedCornerSide(piece.key) === 'right');
+
+  if ((kind === 'l-standard' || kind === 'l-mirror') && !corner && (kind === 'l-standard' ? attachedLeft && right : attachedRight && left)) {
+    // An L from a sofa with an attached corner: the leg starts at the front of the corner seat (Wilmette).
+    const run = kind === 'l-standard' ? attachedLeft : attachedRight;
+    const leg = kind === 'l-standard' ? right : left;
+    const legTurn = kind === 'l-standard' ? 270 : 90;
+    const a = size(run); const b = size(leg, legTurn);
+    if (!a || !b) return null;
+    const originX = (room.width - a.width) / 2;
+    const originY = (room.height - (a.height + b.height)) / 2;
+    const top = make(run, originX, originY);
+    const legX = kind === 'l-standard' ? top.x : top.x + top.width - b.width;
+    items = [top, make(leg, legX, top.y + top.height, legTurn)];
+  } else if (kind === 'l-standard' || kind === 'l-console') {
     if (!left || !right || !corner || (kind === 'l-console' && !console)) return null;
     const c = size(corner); const l = size(right, 270); const r = size(left); const s = kind === 'l-console' ? size(console) : null;
     if (!c || !l || !r || (kind === 'l-console' && !s)) return null;
@@ -420,6 +441,12 @@ export function connectionFaces(item) {
   if (item.kind === 'corner') {
     const f = item.attachIn || w;
     return [{ side: 'right', normal: [1, 0], backEnd: [w, 0], span: f }, { side: 'bottom', normal: [0, 1], backEnd: [0, w], span: f }];
+  }
+  if (item.attachedCorner) {
+    // The only joint on a sofa with an attached corner is the front of its corner seat: the next run starts there, at a right angle,
+    // with its back against the other wall (Wilmette tear pad: 60W + 60Z, 60X + 60Y).
+    const x = item.attachedCorner === 'left' ? 0 : w;
+    return [{ side: 'bottom', normal: [0, 1], backEnd: [x, d], span: d }];
   }
   const faces = [];
   if (!SITTER_RIGHT_ARM.includes(item.kind)) faces.push({ side: 'left', normal: [-1, 0], backEnd: [0, 0], span: d });
