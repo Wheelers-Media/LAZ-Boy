@@ -33,7 +33,11 @@ The run of a corner along each wall is half the guide's Wall Space figure. The t
 Trouper 46 (44A 30 + SC4 14.5 + 46 = 90.5), Acadia 50 (8M0 35 + 8AU 44.5 + 50 = 129.5), Armitage 50, Maddox 46,
 James 44, Meyer 60C 49 and 6CC 39, Paxton 6CC 42, Collins 60C 49.
 
-## Where the web tear pad and the April 2026 guide disagree (the app follows the guide)
+## Where the web tear pad and the April 2026 guide disagree
+Nathan's decision (2026-11-30): the tear pads are the source of truth for sectional sizes. The app now uses the tear pad
+figures below in the builder (`catalog_data-v2.json`) and the Product Index (`style-index-2026.json`). Those figures are
+kept in `data/source/tearpads-web-2026.json`. Ava's corner wall space is now 88" (a 44" run along each wall), and
+Armitage 8M0 is 42" high, as its tear pad says.
 - Ava 44D/44E loveseat width: tear pad 57", guide 54.5". The Ava 44C corner: tear pad 39" deep, and its arrangements imply
   88" of wall space; the guide says 41" deep with 91" of wall space. The guide's figure draws the corner 1.5" longer
   on each wall.

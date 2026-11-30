@@ -1361,9 +1361,10 @@
             "8M0": {
               "width": 34,
               "depth": 38.5,
-              "height": 34.5
+              "height": 42
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "8SU",
@@ -1632,10 +1633,11 @@
           "guide_dims_in": {
             "60L": {
               "width": 46,
-              "depth": 66,
+              "depth": 64,
               "height": 38
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "60R",
@@ -1651,10 +1653,11 @@
           "guide_dims_in": {
             "60R": {
               "width": 46,
-              "depth": 66,
+              "depth": 64,
               "height": 38
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -1969,15 +1972,16 @@
             },
             "U4A": {
               "width": 32,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             },
             "X4A": {
               "width": 32,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "key": "RA_recliner",
@@ -2006,15 +2010,16 @@
             },
             "U4B": {
               "width": 32,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             },
             "X4B": {
               "width": 32,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "key": "LA_chaise",
@@ -2121,11 +2126,13 @@
           "guide_dims_in": {
             "44C": {
               "width": 60,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             }
           },
-          "corner_shape": "rounded"
+          "corner_shape": "rounded",
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide.",
+          "wall_space_in": 88
         },
         {
           "key": "armless_recliner",
@@ -2149,20 +2156,21 @@
           "guide_dims_in": {
             "44S": {
               "width": 24,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             },
             "U4S": {
               "width": 24,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             },
             "X4S": {
               "width": 24,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "key": "armless_chair",
@@ -2177,10 +2185,11 @@
           "guide_dims_in": {
             "M44": {
               "width": 24,
-              "depth": 41,
+              "depth": 39,
               "height": 42
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "key": "LA_reclining_loveseat",
@@ -2203,21 +2212,22 @@
           "fully_extended_in": 65.5,
           "guide_dims_in": {
             "44D": {
-              "width": 54.5,
+              "width": 57,
               "depth": 39,
               "height": 42
             },
             "U4D": {
-              "width": 54.5,
-              "depth": 41,
+              "width": 57,
+              "depth": 39,
               "height": 42
             },
             "X4D": {
-              "width": 54.5,
-              "depth": 41,
+              "width": 57,
+              "depth": 39,
               "height": 42
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "key": "RA_reclining_loveseat",
@@ -2240,21 +2250,22 @@
           "fully_extended_in": 65.5,
           "guide_dims_in": {
             "44E": {
-              "width": 54.5,
+              "width": 57,
               "depth": 39,
               "height": 42
             },
             "U4E": {
-              "width": 54.5,
-              "depth": 41,
+              "width": 57,
+              "depth": 39,
               "height": 42
             },
             "X4E": {
-              "width": 54.5,
-              "depth": 41,
+              "width": 57,
+              "depth": 39,
               "height": 42
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         }
       ],
       "configuration_diagram_dimension_labels_in": [
@@ -5317,11 +5328,12 @@
           "guide_dims_in": {
             "44C": {
               "width": 61,
-              "depth": 39.5,
+              "depth": 39,
               "height": 41.5
             }
           },
-          "corner_shape": "rounded"
+          "corner_shape": "rounded",
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "key": "armless_recliner",
@@ -5391,10 +5403,11 @@
           "guide_dims_in": {
             "SC4": {
               "width": 14.5,
-              "depth": 38.5,
+              "depth": 37.5,
               "height": 38.5
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "key": "LA_chaise",
@@ -5522,9 +5535,10 @@
             "60W": {
               "width": 107,
               "depth": 36,
-              "height": 34
+              "height": 37
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "60X",
@@ -5537,9 +5551,10 @@
             "60X": {
               "width": 107,
               "depth": 36,
-              "height": 34
+              "height": 37
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "60Y",
@@ -5552,9 +5567,10 @@
             "60Y": {
               "width": 73.5,
               "depth": 36,
-              "height": 34
+              "height": 37
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "60Z",
@@ -5567,9 +5583,10 @@
             "60Z": {
               "width": 73.5,
               "depth": 36,
-              "height": 34
+              "height": 37
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "610",
@@ -5923,9 +5940,11 @@
           "guide_dims_in": {
             "6AL": {
               "width": 10,
-              "depth": 38.5
+              "depth": 38.5,
+              "height": 25.5
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "60B",
@@ -5959,9 +5978,11 @@
           "guide_dims_in": {
             "6AR": {
               "width": 10,
-              "depth": 38.5
+              "depth": 38.5,
+              "height": 25.5
             }
-          }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "6SC",
@@ -6010,7 +6031,15 @@
           "pricebook_options": [
             "DC",
             "Z6"
-          ]
+          ],
+          "guide_dims_in": {
+            "60M": {
+              "width": 37,
+              "depth": 38.5,
+              "height": 37
+            }
+          },
+          "dimensions_source": "Sizes follow the current la-z-boy.com tear pad (2026-11-30), which wins over the April 2026 guide."
         },
         {
           "code": "6MM",
