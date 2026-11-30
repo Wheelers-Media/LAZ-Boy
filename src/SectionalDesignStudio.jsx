@@ -8,7 +8,7 @@ import { PieceConfigurator } from './PieceConfigurator.jsx';
 import { GuidedAdd } from './GuidedAdd.jsx';
 import { configureStyle } from './pieceConfig.js';
 import { Armchair, ChevronDown, ChevronLeft, ChevronUp, ClipboardCheck, X, Copy, Plus, Info, Layers3, Printer, Redo2, RotateCw, Scan, Sofa, Trash2, Undo2, Pencil } from './icons.jsx';
-import { buildSectionalStudioRmsLine, formatWallProximity, getMechanismForPrefix, getModelCoverSwatches, getSectionalPieceOptions, sectionalPiecesForFamily, validateSectionalStudioLayout } from './logic.js';
+import { selectCoverMatcher, buildSectionalStudioRmsLine, formatWallProximity, getMechanismForPrefix, getModelCoverSwatches, getSectionalPieceOptions, sectionalPiecesForFamily, validateSectionalStudioLayout } from './logic.js';
 import { insideRoom, overlaps, createFreeItem, createItem, applyPlacement, findFreeSpot, formatInches, placementCandidates, rankPlacements, layoutSummary, normalizeRotation, parsePieceDimensions, turnItemTo, presetItems, PRESET_LAYOUTS, reachConflicts, reachRect, resolveMove, rotateItem } from './floorplan.js';
 
 const narrowScreen = () => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 800px)').matches;
@@ -171,6 +171,11 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
   const allShared = useMemo(() => {
     const lists = items.map((item) => getModelCoverSwatches(catalog, item.modelCode, item.free ? item.prefix : item.code));
     return lists.length ? lists[0].filter((cover) => lists.every((list) => list.some((entry) => entry.code === cover.code))) : [];
+  }, [catalog, items]);
+  // A cover is Select for the whole plan only when it is Select on every piece (otherwise some piece would carry an upcharge).
+  const sharedSelect = useMemo(() => {
+    const matchers = items.map((item) => selectCoverMatcher(catalog, item.modelCode, item.free ? item.prefix : item.code));
+    return matchers.length && matchers.every(Boolean) ? (swatch) => matchers.every((match) => match(swatch)) : null;
   }, [catalog, items]);
   const setCoverFor = (ids, code) => {
     const next = itemsRef.current.map((item) => {
@@ -538,14 +543,14 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
         {items.length > 0 && <div className={`studio-check ${validation.valid && items.length ? 'valid' : validation.errors.length ? 'invalid' : ''}`} role="status"><strong>{validation.valid ? 'Layout checks passed' : 'Review the layout'}</strong>{validation.errors.map((error) => <small key={error}>{error}</small>)}{reach.map((entry) => <small key={`${entry.id}-${entry.reason}`}>{entry.reason === 'back' ? `${entry.code} needs ${entry.clearance}" behind it to recline. Move it out from the wall.` : `${entry.code} cannot fully recline: ${entry.reason === 'wall' ? 'a wall is in the way.' : `${entry.blocker} is in the way.`}`}</small>)}{validation.warnings.map((warning) => <small key={warning}>{warning}</small>)}</div>}
         <div className="studio-cover">{items.length ? <>
           <h3>One fabric for everything</h3>
-          {allShared.length ? <CoverPicker key={`all-${allShared.length}`} swatches={allShared} value={items.every((item) => coverOf(item) === coverOf(items[0])) ? coverOf(items[0]) : ''} onChange={(code) => setCoverFor(items.map((item) => item.id), code)} /> : <p className="studio-hint">No single cover is listed for every piece here. Choose a cover for each piece below.</p>}
+          {allShared.length ? <CoverPicker key={`all-${allShared.length}`} isSelect={sharedSelect} swatches={allShared} value={items.every((item) => coverOf(item) === coverOf(items[0])) ? coverOf(items[0]) : ''} onChange={(code) => setCoverFor(items.map((item) => item.id), code)} /> : <p className="studio-hint">No single cover is listed for every piece here. Choose a cover for each piece below.</p>}
         </> : <p className="studio-hint">Add pieces, then choose one fabric for all of them or a different fabric for each.</p>}</div>
         <div className="studio-dock-body">{items.length ? <><div className="studio-order-list">{items.map((item) => { const free = item.free ? freeResults.find((entry) => entry.item.id === item.id) : null; const supported = item.free ? [] : getSectionalPieceOptions(catalog, item.family, item.modelCode, item.code); const row = item.free ? free?.sku : rmsRows[sectionalItems.indexOf(item)]; return <article key={item.id}>
           <span><strong>{item.name}</strong><small>{item.code}{item.free ? '' : `-${item.modelCode}`} · {coverNameOf(item) || 'cover not chosen'}{free?.missing?.filter((entry) => entry !== 'Cover').length ? ` · still needed: ${free.missing.filter((entry) => entry !== 'Cover').join(', ')}` : ''}</small></span>
           {row && <code>{row}</code>}
           {supported.length > 0 && <small className="studio-order-options">Options: {supported.join(', ')}</small>}
           <div className="studio-piece-actions"><button type="button" className="back-button" onClick={() => setCoverEditId(coverEditId === item.id ? '' : item.id)}>{coverEditId === item.id ? 'Done' : coverOf(item) ? 'Change fabric' : 'Choose fabric'}</button>{item.free && <button type="button" className="back-button" onClick={() => { setSelectedId(item.id); setPanel('customize'); }}>Finish, options</button>}</div>
-          {coverEditId === item.id && <CoverPicker key={`own-${item.id}`} swatches={swatchesFor(item)} value={coverOf(item)} onChange={(code) => setCoverFor([item.id], code)} />}
+          {coverEditId === item.id && <CoverPicker key={`own-${item.id}`} isSelect={selectCoverMatcher(catalog, item.modelCode, item.free ? item.prefix : item.code)} swatches={swatchesFor(item)} value={coverOf(item)} onChange={(code) => setCoverFor([item.id], code)} />}
         </article>; })}</div>
         <p className="studio-order-disclaimer"><Info size={14} /> Entry preview only. Confirm style, cover, options and availability in RMS before promising it.</p><div className="studio-review-foot"><button type="button" className="primary-button" onClick={openReport}>Full report</button><button type="button" className="back-button" onClick={addToPlanAll}>Add to selections</button></div></> : <p className="studio-order-empty">Add a piece to see its RMS entry here.</p>}</div>
       </aside>

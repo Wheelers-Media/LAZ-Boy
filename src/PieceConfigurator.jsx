@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CoverPicker } from './CoverPicker.jsx';
 import { configureStyle, optionGroups, styleChoices, toggleOption } from './pieceConfig.js';
-import { describeCoverEligibility, getModelCoverSwatches } from './logic.js';
+import { describeCoverEligibility, getModelCoverSwatches, selectCoverMatcher } from './logic.js';
 
 /** One question at a time: fabric, finish, then each group of options, then the separate RMS lines. Only what the guide lists for this exact style. */
 export function PieceConfigurator({ catalog, item, onChange }) {
@@ -22,7 +22,7 @@ export function PieceConfigurator({ catalog, item, onChange }) {
     { id: 'cover', label: 'Fabric', done: Boolean(config.cover), body: <>
       <h3 className="ga-question">What will it be covered in?</h3>
       {materials.length > 1 && <div className="rp-tiles" role="group" aria-label="Material">{['all', ...materials].map((entry) => <button type="button" key={entry} className={`chip ${material === entry ? 'active' : ''}`} onClick={() => setMaterial(entry)}>{entry === 'all' ? 'Show all' : entry}</button>)}</div>}
-      <CoverPicker key={`${item.modelCode}-${item.prefix}-${material}`} describe={(swatch) => describeCoverEligibility(catalog, item.modelCode, item.prefix, swatch)} swatches={swatches} value={config.cover || ''}
+      <CoverPicker key={`${item.modelCode}-${item.prefix}-${material}`} isSelect={selectCoverMatcher(catalog, item.modelCode, item.prefix)} describe={(swatch) => describeCoverEligibility(catalog, item.modelCode, item.prefix, swatch)} swatches={swatches} value={config.cover || ''}
         onChange={(code) => { const swatch = allSwatches.find((entry) => entry.code === code); set({ cover: code, coverName: swatch?.name || '', coverMaterial: swatch?.material || '' }); }} />
     </> },
     ...(choices.finishes.length ? [{ id: 'finish', label: 'Wood finish', done: true, body: <>

@@ -399,3 +399,18 @@ export function getFullProductIndex(catalog) {
     notes: [...product.notes],
   })).sort((left, right) => left.modelName.localeCompare(right.modelName));
 }
+
+/**
+ * Whether a cover is one of the price book's Select covers for this exact style: Select covers carry no upcharge.
+ * Fabric entries name a pattern (D2101 Novan = every colour of D2101); leather entries can limit the colours (LB2060 Sutton - 32, 54, 77, 87).
+ * Returns null when the style lists no Select covers.
+ */
+export function selectCoverMatcher(catalog, modelCode, prefix) {
+  const select = getGuideStyle(catalog, modelCode, prefix)?.select || {};
+  const entries = Object.values(select).flat().filter((cover) => cover?.code);
+  if (!entries.length) return null;
+  return (swatch) => {
+    const code = String(swatch?.code || '');
+    return entries.some((cover) => code.startsWith(cover.code) && code.length === cover.code.length + 2 && (!cover.colors?.length || cover.colors.includes(code.slice(-2))));
+  };
+}

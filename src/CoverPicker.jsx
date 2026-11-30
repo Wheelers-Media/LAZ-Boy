@@ -16,7 +16,9 @@ export function SwatchTile({ photo, tone }) {
 
 /** Grade, pattern and colour over a model's covers. `value` is the full cover code (grade + 4-digit pattern + 2-digit colour).
  *  The page shows one row for the current cover; the choosing happens in a sheet so the page never grows a long swatch list. */
-export function CoverPicker({ swatches, value, onChange, label = 'Cover', describe, needsStyle = false }) {
+const SELECT = '__select';
+
+export function CoverPicker({ swatches, value, onChange, label = 'Cover', describe, needsStyle = false, isSelect = null }) {
   const tones = useContext(ColorTonesContext);
   const swatchIndex = useContext(SwatchIndexContext);
   const selected = swatches.find((item) => item.code === value);
@@ -26,20 +28,24 @@ export function CoverPicker({ swatches, value, onChange, label = 'Cover', descri
   const colourRef = useRef(null);
   const grade = draftGrade;
   const pattern = draftPattern;
+  // The price book's Select covers for this style carry no upcharge, so they come first and the sheet opens on them.
+  const selectSwatches = useMemo(() => (isSelect ? swatches.filter((item) => isSelect(item)) : []), [swatches, isSelect]);
+  const inGroup = (item, group) => (group === SELECT ? selectSwatches.includes(item) : item.grade === group);
   const grades = useMemo(() => {
     const seen = new Map();
     swatches.forEach((item) => { if (!seen.has(item.grade)) seen.set(item.grade, { grade: item.grade, material: item.material || 'Fabric' }); });
-    return [...seen.values()].sort(byMaterialThenGrade);
-  }, [swatches]);
+    return [...(selectSwatches.length ? [{ grade: SELECT, material: 'Select' }] : []), ...[...seen.values()].sort(byMaterialThenGrade)];
+  }, [swatches, selectSwatches]);
   const colourOf = (item) => item.colorName || `Colour ${item.color}`;
   const photoOf = (item, size = 'zoom') => swatchImageFor(swatchIndex, item.code, '', size);
   const patterns = useMemo(() => {
     const seen = new Map();
-    swatches.filter((item) => item.grade === grade).sort((a, b) => a.color.localeCompare(b.color)).forEach((item) => { if (!seen.has(item.pattern)) seen.set(item.pattern, { code: item.pattern, name: item.patternName, sample: item }); });
+    swatches.filter((item) => inGroup(item, grade)).sort((a, b) => a.color.localeCompare(b.color)).forEach((item) => { if (!seen.has(item.pattern)) seen.set(item.pattern, { code: item.pattern, name: item.patternName, sample: item }); });
     return [...seen.values()].sort((a, b) => String(a.name || a.code).localeCompare(String(b.name || b.code)));
   }, [swatches, grade]);
-  const colours = swatches.filter((item) => item.grade === grade && item.pattern === pattern).sort((a, b) => a.color.localeCompare(b.color));
-  const openSheet = () => { setDraftGrade(selected?.grade || ''); setDraftPattern(selected?.pattern || ''); setOpen(true); };
+  const colours = swatches.filter((item) => inGroup(item, grade) && item.pattern === pattern).sort((a, b) => a.color.localeCompare(b.color));
+  const selectedIsSelect = Boolean(selected && selectSwatches.includes(selected));
+  const openSheet = () => { setDraftGrade(selected ? (selectedIsSelect ? SELECT : selected.grade) : (selectSwatches.length ? SELECT : '')); setDraftPattern(selected?.pattern || ''); setOpen(true); };
   const pickGrade = (next) => { setDraftGrade(next); setDraftPattern(''); };
   const pickPattern = (next) => { setDraftPattern(next); window.setTimeout(() => colourRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); };
   const pickColour = (item) => { onChange(item.code, item); setOpen(false); };
@@ -54,10 +60,11 @@ export function CoverPicker({ swatches, value, onChange, label = 'Cover', descri
     </button>
     {selected && <div className="cover-selected">
       {selectedPhoto && <img className="cover-preview" src={selectedPhoto} alt={`${selected.name} swatch`} />}
-      <p className="cover-note"><strong>{selected.name}</strong> · {selected.code}{describe ? ` · ${describe(selected)}` : selected.basis === 'cap code' ? ` · accepted by cap code ${selected.capCode}. Confirm for this exact style.` : ''}</p>
+      <p className="cover-note"><strong>{selected.name}</strong> · {selected.code}{selectedIsSelect ? ' · Select cover, no upcharge' : ''}{describe ? ` · ${describe(selected)}` : selected.basis === 'cap code' ? ` · accepted by cap code ${selected.capCode}. Confirm for this exact style.` : ''}</p>
     </div>}
     <Sheet wide open={open} onClose={() => setOpen(false)} title={`Choose ${label.toLowerCase()}`}>
-      <div className="cover-sheet-grades" role="radiogroup" aria-label={`${label} grade`}>{grades.map((item) => <button type="button" role="radio" aria-checked={grade === item.grade} key={item.grade} className={`chip ${grade === item.grade ? 'on' : ''}`} onClick={() => pickGrade(item.grade)}>{gradeLabel(item)}</button>)}</div>
+      <div className="cover-sheet-grades" role="radiogroup" aria-label={`${label} grade`}>{grades.map((item) => <button type="button" role="radio" aria-checked={grade === item.grade} key={item.grade} className={`chip ${grade === item.grade ? 'on' : ''}`} onClick={() => pickGrade(item.grade)}>{item.grade === SELECT ? 'Select · no upcharge' : gradeLabel(item)}</button>)}</div>
+      {grade === SELECT && <p className="cover-sheet-hint">Select covers for this style: the price stays at the Select price.</p>}
       {!grade && <p className="cover-sheet-hint">Pick a grade to see its patterns.</p>}
       {grade && <div className="cover-step">
         <span className="cover-label">Pattern</span>

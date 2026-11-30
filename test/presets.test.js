@@ -87,3 +87,15 @@ test('a rocking recliner against the wall is flagged: it needs its wall proximit
   assert.ok(reachConflicts([{ ...chair, x: 50, y: 0 }], room).some((entry) => entry.reason === 'back'), 'back against the wall');
   assert.ok(!reachConflicts([{ ...chair, x: 50, y: 20 }], room).some((entry) => entry.reason === 'back'), '20" out from the wall');
 });
+
+test('Select covers are recognised per style (no upcharge): Paxton Novan, Shiloh Sutton only in its listed colours', async () => {
+  const { selectCoverMatcher } = await import('../src/logic.js');
+  const withIndex = { ...catalog, style_index_2026: JSON.parse(fs.readFileSync(new URL('../public/style-index-2026.json', import.meta.url), 'utf8')) };
+  const paxton = selectCoverMatcher(withIndex, '663', '610');
+  assert.equal(paxton({ code: 'D210162' }), true);
+  assert.equal(paxton({ code: 'D180732' }), false, 'Fairfax is Select on Alani, not Paxton');
+  const shiloh = selectCoverMatcher(withIndex, '636', '610');
+  assert.equal(shiloh({ code: 'LB206032' }), true);
+  assert.equal(shiloh({ code: 'LB206099' }), false, 'Sutton is Select only in 32, 54, 77, 87');
+  assert.equal(selectCoverMatcher(withIndex, '795', '010'), null, 'no Select list for that style');
+});
