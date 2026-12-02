@@ -7,9 +7,9 @@ import { ChairArt, ReachArt, freeTransform } from './ChairArt.jsx';
 import { PieceConfigurator } from './PieceConfigurator.jsx';
 import { GuidedAdd } from './GuidedAdd.jsx';
 import { configureStyle } from './pieceConfig.js';
-import { Armchair, ChevronDown, ChevronLeft, ChevronUp, ClipboardCheck, X, Copy, Plus, Info, Layers3, Printer, Redo2, RotateCw, Scan, Sofa, Trash2, Undo2, Pencil } from './icons.jsx';
-import { selectCoverMatcher, buildSectionalStudioRmsLine, formatWallProximity, getMechanismForPrefix, getModelCoverSwatches, getSectionalPieceOptions, sectionalPiecesForFamily, validateSectionalStudioLayout } from './logic.js';
-import { insideRoom, overlaps, createFreeItem, createItem, applyPlacement, findFreeSpot, formatInches, placementCandidates, rankPlacements, layoutSummary, normalizeRotation, parsePieceDimensions, turnItemTo, presetItems, PRESET_LAYOUTS, reachConflicts, reachRect, resolveMove, rotateItem } from './floorplan.js';
+import { Armchair, Check, ChevronDown, ChevronLeft, ClipboardCheck, X, Copy, Plus, Minus, Info, Layers3, Printer, Redo2, RotateCw, Scan, Sofa, Trash2, Undo2, Pencil } from './icons.jsx';
+import { selectCoverMatcher, buildSectionalStudioRmsLine, formatWallProximity, getWallClearance, getModelCoverSwatches, getSectionalPieceOptions, sectionalPiecesForFamily, validateSectionalStudioLayout } from './logic.js';
+import { insideRoom, overlaps, createFreeItem, createItem, applyPlacement, findFreeSpot, formatInches, placementCandidates, rankPlacements, layoutSummary, normalizeRotation, parsePieceDimensions, turnItemTo, presetItems, PRESET_LAYOUTS, ROOM_SIZES, clampRoomFeet, savedRoomSize, reachConflicts, describeReachConflict, backClearancePolygon, reachRect, resolveMove, rotateItem } from './floorplan.js';
 
 const narrowScreen = () => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 800px)').matches;
 const WALL = 4;
@@ -101,6 +101,28 @@ const labelPoint = (item) => {
   }
 };
 
+const extent = (items) => {
+  const x0 = Math.min(...items.map((item) => item.x)); const y0 = Math.min(...items.map((item) => item.y));
+  const x1 = Math.max(...items.map((item) => item.x + item.width)); const y1 = Math.max(...items.map((item) => item.y + item.height));
+  return { x0, y0, width: x1 - x0, height: y1 - y0 };
+};
+/** Feet typed by hand: kept as typed until the field is left or Enter is pressed, so "16" never passes through 8. */
+function FeetInput({ value, onCommit, label }) {
+  const [draft, setDraft] = useState(null);
+  const done = () => { if (draft !== null && draft.trim() !== '') onCommit(draft); setDraft(null); };
+  return <input type="number" inputMode="numeric" min="8" max="40" value={draft ?? value} aria-label={label}
+    onChange={(event) => setDraft(event.target.value)} onBlur={done} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />;
+}
+
+/** A layout drawn small for the layout picker. Every tile shares one scale (`span`), so a loveseat looks smaller than a U-shape. */
+function MiniLayout({ items, span }) {
+  const box = extent(items);
+  const w = Math.max(span?.width || 0, box.width) + 8; const h = Math.max(span?.height || 0, box.height) + 8;
+  return <svg className="setup-mini" viewBox={`${box.x0 + box.width / 2 - w / 2} ${box.y0 + box.height / 2 - h / 2} ${w} ${h}`} aria-hidden="true" focusable="false">
+    {items.map((item) => <g key={item.id} transform={pieceTransform(item)}><PieceArt item={item} /></g>)}
+  </svg>;
+}
+
 export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {}, initialModelCode = '724', initialStyle = null, onStyleUsed, onBuild, onReport, onLayout, onModelChange, onExit, onSketch }) {
   const profiles = (catalog.product_profiles || []).filter((profile) => profile.pieces?.length);
   // The room you were building is kept across tab changes and reloads.
@@ -117,10 +139,17 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
   const [focus, setFocus] = useState(false);
   const [panel, setPanel] = useState(() => (narrowScreen() ? '' : 'pieces'));
   const [alt, setAlt] = useState(null); // other connection spots for the piece that was just placed
-  const [items, setItems] = useState(() => keep.items || []);
+  // Saved pieces pick up today's recline data (reach, the reclining seat of a loveseat, space behind), so old plans follow the same rules.
+  const [items, setItems] = useState(() => (keep.items || []).map((item) => {
+    if (item.free) { const clearance = item.reachIn ? getWallClearance(catalog, item.prefix, item.modelCode) : null; return { ...item, wallClearanceIn: clearance?.inches || item.wallClearanceIn || null, wallClearanceRange: clearance?.range || null }; }
+    const owner = profiles.find((entry) => String(entry.model_code) === String(item.modelCode));
+    const piece = owner && sectionalPiecesForFamily(catalog, owner.sectional_family, String(owner.model_code)).find((entry) => entry.key === item.key);
+    const fresh = piece && createItem(piece, owner, item.x, item.y, item.rotation, item.code, { mirror: item.mirror });
+    return fresh ? { ...item, reachIn: fresh.reachIn, reachSpan: fresh.reachSpan, wallClearanceIn: fresh.wallClearanceIn, wallClearanceRange: fresh.wallClearanceRange } : item;
+  }));
   const [selectedId, setSelectedId] = useState('');
-  const [roomWidth, setRoomWidth] = useState(Number(keep.roomWidth) > 0 ? Number(keep.roomWidth) : 20);
-  const [roomDepth, setRoomDepth] = useState(Number(keep.roomDepth) > 0 ? Number(keep.roomDepth) : 14);
+  const [roomWidth, setRoomWidth] = useState(() => savedRoomSize(keep).width);
+  const [roomDepth, setRoomDepth] = useState(() => savedRoomSize(keep).depth);
   const [snapEdges, setSnapEdges] = useState(keep.snapEdges !== false);
   const [showReach, setShowReach] = useState(keep.showReach !== false);
   const [clean, setClean] = useState(false); // customer view: hides grid, sizes and reach
@@ -128,6 +157,8 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
   const [showSizes, setShowSizes] = useState(keep.showSizes !== false);
   const [coverEditId, setCoverEditId] = useState('');
   const [notice, setNotice] = useState('');
+  // Notices are a brief heads-up, not a panel: they clear themselves so the plan stays in view.
+  useEffect(() => { if (!notice) return undefined; const timer = setTimeout(() => setNotice(''), notice.length > 80 ? 6000 : 3500); return () => clearTimeout(timer); }, [notice]);
   const [history, setHistory] = useState({ past: [], future: [] });
   const svgRef = useRef(null);
   const dragRef = useRef(null);
@@ -149,16 +180,15 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
       if (!insideRoom(item, room)) errors.push(`${item.code} is outside the room.`);
       items.forEach((other, at) => { if (other.id !== item.id && (other.free ? items.indexOf(item) < at : true) && overlaps(item, other)) errors.push(`${item.code} overlaps ${other.code}.`); });
     });
+    reachConflicts(items, room).forEach((entry) => errors.push(describeReachConflict(entry)));
     return { ...base, errors, valid: errors.length === 0 && (sectionalItems.length ? base.valid : freeItems.length > 0) };
   }, [sectionalItems, freeItems, items, room, catalog]);
   // Offer only layouts this collection can really build: every piece exists and the finished plan passes the same checks as a hand-built one.
   const availablePresets = useMemo(() => {
     if (!profile) return [];
     const big = { width: 1200, height: 1200 };
-    return PRESET_LAYOUTS.filter(([key]) => {
-      const built = presetItems(key, profile, pieces, big);
-      return built && validateSectionalStudioLayout(built, big, catalog).valid;
-    });
+    return PRESET_LAYOUTS.map(([key, text]) => ({ key, text, items: presetItems(key, profile, pieces, big) }))
+      .filter((preset) => preset.items && validateSectionalStudioLayout(preset.items, big, catalog).valid);
   }, [catalog, profile, pieces]);
   const reach = reachConflicts(items, room);
   const summary = layoutSummary(items, room);
@@ -218,7 +248,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
     onModelChange?.(code);
   };
   const validateTrial = (list) => validateSectionalStudioLayout(list, room, catalog);
-  const spotsFor = (draft, list = sectionalItems) => (list.length ? rankPlacements(draft, placementCandidates(draft, list, room), list, room, { validate: (trial) => validateTrial(trial.filter((entry) => !entry.free)), selectedId }).filter((spot) => !freeItems.some((other) => overlaps({ ...draft, x: spot.x, y: spot.y, width: spot.width, height: spot.height }, other))) : []);
+  const spotsFor = (draft, list = sectionalItems) => (list.length ? rankPlacements(draft, placementCandidates(draft, list, room), list, room, { validate: (trial) => validateTrial(trial.filter((entry) => !entry.free)), selectedId, others: freeItems }).filter((spot) => spot.clearanceOk && !freeItems.some((other) => overlaps({ ...draft, x: spot.x, y: spot.y, width: spot.width, height: spot.height }, other))) : []);
   const addPiece = (piece) => {
     if (!profile || !piece) return;
     const code = variants.length && selectedPiece?.key === piece.key ? selectedCode : (variantByKey[piece.key] || '');
@@ -237,7 +267,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
       const spot = findFreeSpot(draft, items, room);
       if (!spot) { setNotice('There is no free space left in this room for that piece. Make the room larger or remove a piece.'); return; }
       commit([...items, { ...draft, ...spot }]); setSelectedId(draft.id); setAlt(null);
-      setNotice(sectionalItems.length ? 'No open connection fits this piece, so it was placed loose. Move it against a piece, or turn or remove a neighbour.' : '');
+      setNotice(sectionalItems.length ? 'No connection leaves every seat room to recline, so it was placed loose. Try a console or armless chair beside the corner, or move a neighbour.' : '');
     }
     if (narrowScreen()) setFocus(true);
   };
@@ -253,8 +283,8 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
     const made = createFreeItem(row, 0, 0, 0);
     // Space needed behind the piece to recline: the style's own la-z-boy.com figure (wall recliner 4" or 7", rocking 12"),
     // else the product guide's minimum wall proximity for its mechanism. Checked behind the piece on the plan.
-    const proximity = made && !made.wallClearanceIn && getMechanismForPrefix(catalog, row.prefix)?.wallProximityIn;
-    const draft = made && (Array.isArray(proximity) && proximity[0] > 0 ? { ...made, wallClearanceIn: proximity[0] } : made);
+    const clearance = made?.reachIn ? getWallClearance(catalog, row.prefix, row.model) : null;
+    const draft = made && (clearance ? { ...made, wallClearanceIn: clearance.inches, wallClearanceRange: clearance.range } : made);
     if (!draft) { setNotice('The guide gives no width and depth for that style, so it cannot be drawn to scale.'); return; }
     const spot = findFreeSpot(draft, items, room);
     if (!spot) { setNotice('There is no free space left in this room for that piece. Make the room larger or remove a piece.'); return; }
@@ -287,9 +317,11 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
       setNotice(fitsBigRoom ? 'That layout is bigger than this room. Make the room larger to use it.' : 'This collection does not list every piece that layout needs. Choose another layout or collection.');
       return;
     }
-    commit([...next, ...freeItems.filter((item) => !next.some((placed) => overlaps(item, placed)))]); setAlt(null); setSelectedId(next[0]?.id || '');
+    const replaced = sectionalItems.length > 0;
+    commit([...next, ...freeItems.filter((item) => !next.some((placed) => overlaps(item, placed)))]); setAlt(null); setSelectedId('');
+    setPanel('');
     if (narrowScreen()) setFocus(true);
-    setNotice('Layout loaded to scale. Check every connection against the collection tear pad before ordering.');
+    setNotice(`Layout loaded to scale.${replaced ? ' Undo brings back your last one.' : ''} Check every connection against the tear pad before ordering.`);
   };
   const toPoint = (event) => {
     const svg = svgRef.current;
@@ -336,11 +368,6 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
     svgRef.current.setPointerCapture?.(event.pointerId);
     dragRef.current = { id: piece.id, rotate: true, snapshot: itemsRef.current, moved: false };
   };
-  const setAngle = (angle, final = true) => {
-    if (!selectedItem?.free) return;
-    const turned = turnItemTo(itemsRef.current, selectedId, room, angle);
-    if (final) commit(turned); else setItems(turned);
-  };
   const rotateSelected = (turn) => {
     if (!selectedItem) return;
     const next = rotateItem(items, selectedId, room, selectedItem.free ? (turn || 45) : 90);
@@ -357,7 +384,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
     setNotice(`${selectedItem.name} ${selectedItem.code} added again. Drag it where you want it.`);
   };
   const clearRoom = () => { setAlt(null); commit([]); setSelectedId(''); setConfirmClear(false); setNotice('Room cleared. Undo brings it back.'); };
-  const wallNote = selectedItem ? (() => { const mech = getMechanismForPrefix(catalog, selectedItem.free ? selectedItem.prefix : String(selectedItem.code).split('-')[0]); const range = mech?.wallProximityIn; return Array.isArray(range) ? `Wall proximity ${formatWallProximity(range)} (${mech.name}, product guide)` : ''; })() : '';
+  const wallNote = selectedItem?.wallClearanceIn ? (selectedItem.wallClearanceRange ? `${formatWallProximity(selectedItem.wallClearanceRange).replace('"', '″')} behind to recline (planned at ${selectedItem.wallClearanceIn}″)` : `${selectedItem.wallClearanceIn}″ behind to recline`) : '';
   const nudge = (dx, dy) => {
     if (!selectedItem) return;
     commit(resolveMove(items, selectedId, { x: selectedItem.x + dx, y: selectedItem.y + dy }, room, { snap: false }));
@@ -374,7 +401,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
   };
   const planSignature = JSON.stringify(items.map((item) => [item.id, item.code, item.x, item.y, item.rotation, item.config]));
   const [addedSignature, setAddedSignature] = useState('');
-  useEffect(() => { writeSaved('room', { modelCode, items, roomWidth, roomDepth, snapEdges, showReach, showSizes, variantByKey }); }, [modelCode, items, roomWidth, roomDepth, snapEdges, showReach, showSizes, variantByKey]);
+  useEffect(() => { writeSaved('room', { roomVersion: 2, modelCode, items, roomWidth, roomDepth, snapEdges, showReach, showSizes, variantByKey }); }, [modelCode, items, roomWidth, roomDepth, snapEdges, showReach, showSizes, variantByKey]);
   const addToPlanAll = () => {
     if (!items.length) return;
     onLayout?.(layoutSnapshot(items, room));
@@ -414,13 +441,22 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
   const trayDraft = (piece) => createItem(piece, profile, 0, 0, 0, variantByKey[piece.key]);
   const variantsOfSelected = variants.length > 1 ? variants : [];
 
+  const setRoom = (width, depth) => { setRoomWidth(clampRoomFeet(width, roomWidth)); setRoomDepth(clampRoomFeet(depth, roomDepth)); };
+  const roomPreset = ROOM_SIZES.find((size) => size.width === roomWidth && size.depth === roomDepth);
+  const selectedFacts = selectedItem ? [
+    `${formatInches(publishedSize(selectedItem).width)} W × ${formatInches(publishedSize(selectedItem).depth)} D${selectedItem.heightIn ? ` × ${formatInches(selectedItem.heightIn)} H` : ''}`,
+    selectedItem.reachIn ? `${formatInches(selectedItem.reachIn)} reclined` : '',
+    wallNote,
+    selectedItem.kind === 'corner' ? `${formatInches(selectedItem.baseWidth)} along each wall${selectedItem.reachSource === 'estimated' ? ' (estimated)' : ''}` : '',
+    selectedItem.free && selectedItem.rotation ? `turned ${Math.round(selectedItem.rotation)}°` : '',
+  ].filter(Boolean) : [];
   const togglePanel = (name) => setPanel((current) => (current === name ? '' : name));
   const closePanel = () => setPanel('');
   const drawerHead = (title) => <div className="studio-drawer-head"><h2>{title}</h2><button type="button" className="studio-icon-btn" onClick={closePanel} aria-label="Close"><X size={18} /></button></div>;
   return <section className="design-studio studio-full" aria-label="Room Builder">
     <header className="studio-topbar">
       <button type="button" className="studio-icon-btn" onClick={() => onExit?.()} aria-label="Leave Room Builder"><ChevronLeft size={20} /></button>
-      <button type="button" className="studio-title" onClick={() => togglePanel('setup')} aria-expanded={panel === 'setup'}><strong>Room Builder</strong><small>{profile?.model_name || 'Sectional'} {profile?.model_code} · {roomWidth} × {roomDepth} ft room</small><ChevronDown size={15} /></button>
+      <button type="button" className="studio-title" onClick={() => togglePanel('setup')} aria-expanded={panel === 'setup'} aria-label={`Room Builder: ${profile?.model_name || 'Sectional'} ${profile?.model_code || ''}, ${roomWidth} by ${roomDepth} foot room. Change collection, room size or layout.`}><strong>{profile?.model_name || 'Sectional'} <span>{profile?.model_code}</span></strong><small>{roomWidth} × {roomDepth} ft room</small><ChevronDown size={15} /></button>
       <div className="studio-top-actions">
         <button type="button" className="studio-icon-btn" onClick={undo} disabled={!history.past.length} aria-label="Undo"><Undo2 size={18} /></button>
         <button type="button" className="studio-icon-btn" onClick={redo} disabled={!history.future.length} aria-label="Redo"><Redo2 size={18} /></button>
@@ -439,7 +475,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
             {gridLines(room.height, 12).map((y) => <line key={`gy${y}`} className={y % 60 ? 'fp-grid' : 'fp-grid fp-grid-major'} x1="0" y1={y} x2={room.width} y2={y} />)}
             {!focus && <><text className="fp-dim" x={room.width / 2} y={-8} textAnchor="middle">{roomWidth}′</text>
             <text className="fp-dim" x={-9} y={room.height / 2} textAnchor="middle" transform={`rotate(-90 -9 ${room.height / 2})`}>{roomDepth}′</text></>}
-            {showReach && items.map((item) => { if (item.free) return item.reachIn || item.wallClearanceIn ? <g key={`r${item.id}`} transform={freeTransform(item)}><ReachArt item={item} blocked={reach.some((entry) => entry.id === item.id && entry.reason !== 'back')} backBlocked={reach.some((entry) => entry.id === item.id && entry.reason === 'back')} /></g> : null; const zone = reachRect(item); return zone ? <rect key={`r${item.id}`} className={`fp-reach ${reach.some((entry) => entry.id === item.id) ? 'blocked' : ''}`} x={zone.x} y={zone.y} width={zone.width} height={zone.height} /> : null; })}
+            {showReach && items.map((item) => { if (item.free) return item.reachIn || item.wallClearanceIn ? <g key={`r${item.id}`} transform={freeTransform(item)}><ReachArt item={item} blocked={reach.some((entry) => entry.id === item.id && entry.reason !== 'back')} backBlocked={reach.some((entry) => entry.id === item.id && entry.reason === 'back')} /></g> : null; const zone = reachRect(item); const behind = backClearancePolygon(item); return zone || behind ? <g key={`r${item.id}`}>{zone && <rect className={`fp-reach ${reach.some((entry) => entry.id === item.id && entry.reason !== 'back') ? 'blocked' : ''}`} x={zone.x} y={zone.y} width={zone.width} height={zone.height} />}{behind && <polygon className={`fp-reach ${reach.some((entry) => entry.id === item.id && entry.reason === 'back') ? 'blocked' : ''}`} points={behind.map((point) => point.join(',')).join(' ')} />}</g> : null; })}
             {alt && alt.spots.slice(0, 8).map((spot, index) => index === alt.index ? null : <g key={`ghost${index}`} className="fp-ghost" role="button" tabIndex={0} aria-label={`Move to spot ${index + 1}: ${spot.anchorSide} side of a neighbour`} onPointerDown={(event) => { event.stopPropagation(); useSpot(index); }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); useSpot(index); } }}>
               <rect x={spot.x} y={spot.y} width={spot.width} height={spot.height} rx="3" /><text x={spot.x + spot.width / 2} y={spot.y + spot.height / 2} textAnchor="middle" dominantBaseline="central" fontSize="9">+</text>
             </g>)}
@@ -459,23 +495,9 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
             </g>}
             {!focus && <g className="fp-scale" pointerEvents="none"><rect x="0" y={room.height + 6} width="60" height="2.5" /><text x="0" y={room.height + 14} fontSize="5.5">5′ scale</text></g>}
           </svg>
-          {!items.length && <div className="studio-board-empty"><Sofa size={38} /><strong>Open Pieces to add one, or start from a layout in the title menu</strong><span>Pieces are drawn at real size and can’t overlap.</span></div>}
+          {!items.length && <div className="studio-board-empty"><Sofa size={34} /><strong>An empty {roomWidth} × {roomDepth} ft room</strong><span>Start from a layout, or add pieces one at a time.</span><div><button type="button" className="primary-button" onClick={() => setPanel('setup')}>Choose a layout</button><button type="button" className="back-button" onClick={() => setPanel('pieces')}>Add pieces</button></div></div>}
         </div>
       <div className="studio-float">
-        <div className="studio-selected" aria-live="polite">{selectedItem ? <>
-          <div><strong>{selectedItem.name} · {selectedItem.code}</strong><span>{formatInches(publishedSize(selectedItem).width)} W × {formatInches(publishedSize(selectedItem).depth)} D{selectedItem.heightIn ? ` × ${formatInches(selectedItem.heightIn)} H` : ''}{selectedItem.reachIn ? ` · ${formatInches(selectedItem.reachIn)} reclined` : ''}{selectedItem.free && selectedItem.rotation ? ` · turned ${selectedItem.rotation}°` : ''}{selectedItem.kind === 'corner' ? ` · ${formatInches(selectedItem.baseWidth)} along each wall${selectedItem.reachSource === 'estimated' ? ' (estimated)' : ''}` : ''}</span></div>
-          {alt && alt.id === selectedId && alt.spots.length > 1 && <button type="button" onClick={() => useSpot((alt.index + 1) % alt.spots.length)} aria-label="Try the next connection spot"><Scan size={18} /> Next spot {alt.index + 1}/{Math.min(alt.spots.length, 99)}</button>}
-          {selectedItem.free && <button type="button" onClick={() => setPanel('customize')} aria-label="Customize selected piece"><Plus size={18} /> Customize</button>}
-          {selectedItem.free && <button type="button" onClick={() => rotateSelected(-45)} aria-label="Turn selected piece back 45 degrees"><RotateCw size={18} style={{ transform: 'scaleX(-1)' }} /> −45°</button>}
-          <button type="button" onClick={() => rotateSelected(selectedItem.free ? 45 : 90)} aria-label={selectedItem.free ? 'Turn selected piece 45 degrees' : 'Rotate selected piece 90 degrees'}><RotateCw size={18} /> {selectedItem.free ? '+45°' : 'Rotate'}</button>
-          {selectedItem.free && <button type="button" onClick={duplicateSelected} aria-label="Add another one like the selected piece"><Copy size={18} /> Duplicate</button>}
-          <button type="button" className="danger" onClick={removeSelected} aria-label="Remove selected piece"><Trash2 size={18} /> Remove</button>
-        </> : <span className="studio-hint">{items.length ? 'Tap a piece to turn or remove it. Drag to move.' : 'Pieces you add appear in the room at real size.'}</span>}</div>
-        {wallNote && <p className="studio-wallnote">{wallNote}</p>}
-        {selectedItem?.free && <div className="studio-angle" role="group" aria-label="Angle">
-          <label><span>Angle {Math.round(selectedItem.rotation)}°</span><input type="range" min="0" max="359" step="5" value={Math.round(selectedItem.rotation)} onPointerDown={() => setHistory((current) => ({ past: [...current.past.slice(-59), itemsRef.current], future: [] }))} onChange={(event) => setAngle(Number(event.target.value), false)} aria-label="Angle in degrees" /></label>
-          <div>{[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => <button key={angle} type="button" className={`chip ${Math.round(selectedItem.rotation) === angle ? 'on' : ''}`} onClick={() => setAngle(angle)}>{angle}°</button>)}</div>
-        </div>}
         {notice && <p className="studio-notice" role="status">{notice}</p>}
         {addedSignature && addedSignature === planSignature && <div className="studio-added" role="status"><strong>Added to selections</strong><span>Pieces, fabrics and RMS lines are saved.</span><button type="button" className="primary-button" onClick={onReport}>Open full report</button><button type="button" className="back-button" onClick={() => setAddedSignature('')}>Keep building</button></div>}
       </div>
@@ -515,14 +537,33 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
           {onBuild && <button type="button" className="back-button" onClick={() => onBuild(selectedItem.modelCode)}>Open this model in the SKU Builder</button>}
         </> : <p className="studio-hint">Select a chair, recliner or sofa you added from Add any model to choose its cover, finish and options. Modular pieces share one cover in Review.</p>}
       </aside>
-      <aside className={`studio-drawer studio-drawer-left ${panel === 'setup' ? 'open' : ''}`} aria-hidden={panel !== 'setup'} aria-label="Collection and room">
-        {drawerHead('Collection and room')}
-        <div className="studio-toolbar">
-      <label className="form-field"><span>Collection</span><select value={profile?.model_code || ''} onChange={(event) => setProfile(event.target.value)}>{[...new Set(profiles.map((entry) => entry.sectional_family))].map((family) => <optgroup key={family} label={family}>{profiles.filter((entry) => entry.sectional_family === family).map((entry) => <option key={entry.model_code} value={entry.model_code}>{entry.model_name} · {entry.model_code}</option>)}</optgroup>)}</select></label>
-      <fieldset className="studio-room-fields"><legend>Room, feet</legend><label>Width <input type="number" inputMode="numeric" min="8" max="40" value={roomWidth} onChange={(event) => setRoomWidth(Math.max(8, Math.min(40, Number(event.target.value) || 8)))} /></label><span aria-hidden="true">×</span><label>Depth <input type="number" inputMode="numeric" min="8" max="40" value={roomDepth} onChange={(event) => setRoomDepth(Math.max(8, Math.min(40, Number(event.target.value) || 8)))} /></label></fieldset>
-      {items.length > 0 && <div className="studio-clear">{confirmClear ? <><span>Remove everything from the room?</span><button type="button" className="back-button" onClick={() => setConfirmClear(false)}>Keep it</button><button type="button" className="primary-button danger" onClick={clearRoom}>Clear room</button></> : <button type="button" className="back-button" onClick={() => setConfirmClear(true)}>Clear room</button>}</div>}
-      <div className="studio-layouts" role="group" aria-label="Starting layouts"><span>Start from</span>{availablePresets.map(([key, text]) => <button key={key} type="button" className="chip" onClick={() => applyPreset(key)}>{text}</button>)}</div>
-        </div>
+      <aside className={`studio-drawer studio-drawer-left studio-setup ${panel === 'setup' ? 'open' : ''}`} aria-hidden={panel !== 'setup'} aria-label="Collection and room">
+        {drawerHead('Room')}
+        <section className="setup-group">
+          <h3>Collection</h3>
+          <label className="setup-collection"><span className="sr-only">Collection</span><select value={profile?.model_code || ''} onChange={(event) => setProfile(event.target.value)}>{[...new Set(profiles.map((entry) => entry.sectional_family))].map((family) => <optgroup key={family} label={family}>{profiles.filter((entry) => entry.sectional_family === family).map((entry) => <option key={entry.model_code} value={entry.model_code}>{entry.model_name} · {entry.model_code}</option>)}</optgroup>)}</select><ChevronDown size={18} /></label>
+        </section>
+        <section className="setup-group">
+          <h3>Room size</h3>
+          <div className="setup-rooms" role="radiogroup" aria-label="Room size">{ROOM_SIZES.map((size) => { const on = roomPreset?.key === size.key; const scale = 2.4; return <button key={size.key} type="button" role="radio" aria-checked={on} className={`setup-tile${on ? ' on' : ''}`} onClick={() => setRoom(size.width, size.depth)}>
+            <svg viewBox="0 0 80 46" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><rect className="setup-room-shape" x="1" y={45 - size.depth * scale} width={size.width * scale} height={size.depth * scale} rx="2" /></svg>
+            <strong>{size.label}</strong><small>{size.width} × {size.depth} ft</small>{on && <Check size={18} className="setup-check" />}
+          </button>; })}</div>
+          <div className="setup-steppers">{[['Width', roomWidth, (value) => setRoom(value, roomDepth)], ['Depth', roomDepth, (value) => setRoom(roomWidth, value)]].map(([name, value, set]) => <div key={name} className="setup-stepper" role="group" aria-label={`Room ${name.toLowerCase()} in feet`}>
+            <span>{name}</span>
+            <button type="button" onClick={() => set(value - 1)} disabled={value <= 8} aria-label={`${name} one foot less`}><Minus size={18} /></button>
+            <label><FeetInput value={value} onCommit={set} label={`${name} in feet`} /><span aria-hidden="true">ft</span></label>
+            <button type="button" onClick={() => set(value + 1)} disabled={value >= 40} aria-label={`${name} one foot more`}><Plus size={18} /></button>
+          </div>)}</div>
+        </section>
+        {availablePresets.length > 0 && <section className="setup-group">
+          <h3>Start from a layout</h3>
+          <div className="setup-layouts">{availablePresets.map((preset, _, all) => { const span = all.reduce((most, entry) => { const box = extent(entry.items); return { width: Math.max(most.width, box.width), height: Math.max(most.height, box.height) }; }, { width: 0, height: 0 }); const size = layoutSummary(preset.items, { width: 1200, height: 1200 }); return <button key={preset.key} type="button" className="setup-tile setup-layout" onClick={() => applyPreset(preset.key)}>
+            <MiniLayout items={preset.items} span={span} />
+            <strong>{preset.text}</strong>{size && <small>{formatInches(size.width)} × {formatInches(size.depth)}</small>}
+          </button>; })}</div>
+        </section>}
+        {items.length > 0 && <div className="studio-clear">{confirmClear ? <><span>Remove everything from the room?</span><button type="button" className="back-button" onClick={() => setConfirmClear(false)}>Keep it</button><button type="button" className="primary-button danger" onClick={clearRoom}>Clear room</button></> : <button type="button" className="setup-clear" onClick={() => setConfirmClear(true)}><Trash2 size={17} /> Clear room</button>}</div>}
       </aside>
       <aside className={`studio-drawer studio-drawer-left ${panel === 'view' ? 'open' : ''}`} aria-hidden={panel !== 'view'} aria-label="View options">
         {drawerHead('View')}
@@ -537,7 +578,7 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
       </aside>
       <aside className={`studio-drawer studio-drawer-right ${panel === 'review' ? 'open' : ''}`} aria-hidden={panel !== 'review'} aria-label="Review and order">
         {drawerHead('Review and order')}
-        {items.length > 0 && <div className={`studio-check ${validation.valid && items.length ? 'valid' : validation.errors.length ? 'invalid' : ''}`} role="status"><strong>{validation.valid ? 'Layout checks passed' : 'Review the layout'}</strong>{validation.errors.map((error) => <small key={error}>{error}</small>)}{reach.map((entry) => <small key={`${entry.id}-${entry.reason}`}>{entry.reason === 'back' ? `${entry.code} needs ${entry.clearance}" behind it to recline. Move it out from the wall.` : `${entry.code} cannot fully recline: ${entry.reason === 'wall' ? 'a wall is in the way.' : `${entry.blocker} is in the way.`}`}</small>)}{validation.warnings.map((warning) => <small key={warning}>{warning}</small>)}</div>}
+        {items.length > 0 && <div className={`studio-check ${validation.valid && items.length ? 'valid' : validation.errors.length ? 'invalid' : ''}`} role="status"><strong>{validation.valid ? 'Layout checks passed' : 'Review the layout'}</strong>{validation.errors.map((error) => <small key={error}>{error}</small>)}{validation.warnings.map((warning) => <small key={warning}>{warning}</small>)}</div>}
         <div className="studio-cover">{items.length ? <>
           <h3>One fabric for everything</h3>
           {allShared.length ? <CoverPicker key={`all-${allShared.length}`} isSelect={sharedSelect} swatches={allShared} value={items.every((item) => coverOf(item) === coverOf(items[0])) ? coverOf(items[0]) : ''} onChange={(code) => setCoverFor(items.map((item) => item.id), code)} /> : <p className="studio-hint">No single cover is listed for every piece here. Choose a cover for each piece below.</p>}
@@ -552,13 +593,24 @@ export function SectionalDesignStudio({ catalog, onCopy, onAddToPlan = () => {},
         <p className="studio-order-disclaimer"><Info size={14} /> Entry preview only. Confirm style, cover, options and availability in RMS before promising it.</p><div className="studio-review-foot"><button type="button" className="primary-button" onClick={openReport}>Full report</button><button type="button" className="back-button" onClick={addToPlanAll}>Add to selections</button></div></> : <p className="studio-order-empty">Add a piece to see its RMS entry here.</p>}</div>
       </aside>
     </div>
-    <nav className="studio-dockbar" aria-label="Studio actions">
+    {selectedItem ? <nav className="studio-dockbar studio-selbar" aria-label={`Selected: ${selectedItem.name}`} aria-live="polite">
+      <button type="button" className="studio-sel-done" onClick={() => { setSelectedId(''); setAlt(null); }} aria-label="Done with this piece"><Check size={20} /><span>Done</span></button>
+      <div className="studio-sel-info"><strong><b>{selectedItem.code}</b> {selectedItem.name}</strong><small>{selectedFacts.join(' · ')}</small></div>
+      <div className="studio-sel-actions">
+        {alt && alt.id === selectedId && alt.spots.length > 1 && <button type="button" onClick={() => useSpot((alt.index + 1) % alt.spots.length)} aria-label="Try the next connection spot"><Scan size={20} /><span>Next spot {alt.index + 1}/{Math.min(alt.spots.length, 99)}</span></button>}
+        {selectedItem.free && <button type="button" onClick={() => setPanel('customize')} aria-label="Customize selected piece"><Pencil size={20} /><span>Customize</span></button>}
+        {selectedItem.free && <button type="button" onClick={() => rotateSelected(-45)} aria-label="Turn selected piece back 45 degrees"><RotateCw size={20} style={{ transform: 'scaleX(-1)' }} /><span>−45°</span></button>}
+        <button type="button" onClick={() => rotateSelected(selectedItem.free ? 45 : 90)} aria-label={selectedItem.free ? 'Turn selected piece 45 degrees' : 'Rotate selected piece 90 degrees'}><RotateCw size={20} /><span>{selectedItem.free ? '+45°' : 'Rotate'}</span></button>
+        {selectedItem.free && <button type="button" onClick={duplicateSelected} aria-label="Add another one like the selected piece"><Copy size={20} /><span>Duplicate</span></button>}
+        <button type="button" className="danger" onClick={removeSelected} aria-label="Remove selected piece"><Trash2 size={20} /><span>Remove</span></button>
+      </div>
+    </nav> : <nav className="studio-dockbar" aria-label="Studio actions">
       <button type="button" className={`studio-dock-btn ${panel === 'pieces' ? 'on' : ''}`} onClick={() => togglePanel('pieces')} aria-expanded={panel === 'pieces'}><Plus size={18} /><span>Pieces</span></button>
       <button type="button" className={`studio-dock-btn ${panel === 'models' ? 'on' : ''}`} onClick={() => togglePanel('models')} aria-expanded={panel === 'models'}><Armchair size={18} /><span>Models</span></button>
       <button type="button" className={`studio-dock-btn ${panel === 'review' ? 'on' : ''}`} onClick={() => togglePanel('review')} aria-expanded={panel === 'review'}><Layers3 size={18} /><span>Review{items.length ? ` · ${items.length}` : ''}</span>{items.length > 0 && !validation.valid && <i className="studio-dot" aria-label="Needs review" />}</button>
       {onSketch && <button type="button" className="studio-dock-btn" onClick={() => onSketch(layoutSnapshot(items, room))}><Pencil size={18} /><span>Sketch on room</span></button>}
       <button type="button" className="studio-dock-btn" disabled={!items.length} onClick={addToPlanAll}><ClipboardCheck size={18} /><span>Add to selections</span></button>
       <button type="button" className="studio-dock-btn primary" disabled={!canCopy} onClick={copy}><Copy size={18} /><span>Copy for RMS</span></button>
-    </nav>
+    </nav>}
   </section>;
 }

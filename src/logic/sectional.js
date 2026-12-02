@@ -163,8 +163,10 @@ export function validateSectionalStudioLayout(items, room, catalog) {
         errors.push(`${piece.code} corner cannot sit in the middle of a straight run; connect it at a 90° junction.`);
       }
     } else if (role === 'middle') {
-      const validNeighbors = neighbors.length === 2 && neighbors.every(({ index: n }) => ['left', 'right', 'corner'].includes(category(pieces[n])));
-      if (!validNeighbors) errors.push(`${piece.code} armless piece must sit between two terminal pieces or a terminal and corner.`);
+      // No arms, so both ends join something. The tear pads join armless pieces to arm pieces, corners, consoles and other armless
+      // pieces (Trouper 44C M44 SC4 44Q and U4B SC4 44S SC4 44S SC4 U4A; Acadia 8C0 8SU 8M0 8BU; Palmer 44S M44 44B).
+      const validNeighbors = neighbors.length === 2 && neighbors.every(({ index: n }) => ['left', 'right', 'corner', 'middle', 'console'].includes(category(pieces[n])));
+      if (!validNeighbors) errors.push(`${piece.code} armless piece must have a piece joined at both ends.`);
     } else if (role === 'console') {
       if (neighbors.length === 0 || neighbors.length > 2 || neighbors.some(({ index: n }) => category(pieces[n]) === 'other')) {
         errors.push(`${piece.code} console must connect to modular seating at an end or between compatible seats.`);

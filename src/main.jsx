@@ -16,7 +16,8 @@ import './brand.css';
 import './brand-dark.css';
 import './customer.css';
 import './ipad.css';
-import { buildSitEntry, buildSwatchIndex, encodeRmsSku, findLiftTier, findCompatibleBattery, getDefaultRmsGroup } from './logic.js';
+import './studio.css';
+import { buildSitEntry, buildSwatchIndex, encodeRmsSku, findLiftTier, findCompatibleBattery, getDefaultRmsGroup, withReclineData } from './logic.js';
 import { SectionalDesignStudio } from './SectionalDesignStudio.jsx';
 import { CustomerWorkspace, RecentCustomers } from './CustomerWorkspace.jsx';
 import { addLine, deleteCustomer, emptyPlan, lineFromLead, loadPlan, normalizePlan, openCustomer, planHasContent, saveCustomer, savePlan } from './plan.js';
@@ -188,6 +189,8 @@ function App() {
       productCatalog.style_index_2026 = styleIndex;
       productCatalog.rms_option_codes = rmsOptionCodes;
       productCatalog.mechanism_guide_2026 = mechanismGuide;
+      // Sectional pieces carry their recline reach and the space they need behind them, so the Room Builder keeps every seat able to recline.
+      productCatalog.product_profiles = (productCatalog.product_profiles || []).map((profile) => withReclineData(productCatalog, profile));
       productCatalog.glossary_2026 = glossary;
       productCatalog.color_tones = colorTones?.tones || null;
       productCatalog.canada_guide_2026 = canadaGuide;

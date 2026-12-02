@@ -73,6 +73,13 @@ export function createItem(piece, profile, x, y, rotation = 0, code, options = {
   const footprint = corner ? { width: cornerReach, depth: cornerReach } : size;
   const box = rotatedSize(footprint.width, footprint.depth, turn);
   const reach = Number(source?.fully_extended_in) > footprint.depth ? Number(source.fully_extended_in) : null;
+  // A sectional reclining loveseat (44D/44E) reclines only at its arm-end seat; the seat at the joint is stationary
+  // (Trouper, James and Ava tear pads draw the footrest under the arm seat only). In the drawing frame a left-arm
+  // piece has its arm at the right.
+  const seats = Number(source?.seat_cushions) || 2;
+  const reachSpan = reach && /reclining_loveseat/i.test(piece.key)
+    ? (/^RA_/.test(piece.key) ? [0, footprint.width / seats] : [footprint.width - footprint.width / seats, footprint.width]) : null;
+  const clearance = reach && Number(source?.wall_clearance_in) > 0 ? Number(source.wall_clearance_in) : null;
   return {
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     modelCode: String(profile.model_code), modelName: profile.model_name, family: profile.sectional_family,
@@ -80,6 +87,7 @@ export function createItem(piece, profile, x, y, rotation = 0, code, options = {
     x, y, width: box.width, height: box.height, baseWidth: footprint.width, baseHeight: footprint.depth, heightIn: size.height,
     attachIn: corner ? Math.min(size.depth, cornerReach) : null, attachedCorner: attachedCornerSide(piece.key), seatCushions: Number(source?.seat_cushions) || null, storageArm: /storage_arm/i.test(piece.key), cornerShape: corner ? (source?.corner_shape || null) : null, publishedWidth: size.width, reachSource: corner ? (wallSpace ? 'wall-space' : 'estimated') : null, mirror: Boolean(options.mirror),
     rotation: turn, dimensionsLabel: source?.dimensions_text || '', sizeSource: guided ? 'guide' : 'catalog', reachIn: reach, kind,
+    reachSpan, wallClearanceIn: clearance, wallClearanceRange: clearance && Array.isArray(source?.wall_clearance_range) ? source.wall_clearance_range : null,
   };
 }
 
@@ -131,19 +139,18 @@ export const overlaps = (a, b, tolerance = EPSILON) => {
 export const insideRoom = (item, room) => item.x >= -EPSILON && item.y >= -EPSILON
   && item.x + item.width <= room.width + EPSILON && item.y + item.height <= room.height + EPSILON;
 
-export const isFree = (item, others, room) => insideRoom(item, room) && !others.some((other) => other.id !== item.id && overlaps(item, other));
+export const isFree = (item, others, room) => insideRoom(item, room) && !others.some((other) => other.id !== item.id && overlaps(item, other))
+  && zonesClear(item, others, room);
 
-/** The strip of floor a reclining piece needs when fully extended, in front of its seat. */
+/** The strip of floor a reclining piece needs when fully extended, in front of its reclining seat(s). */
 export function reachRect(item) {
   if (!item.reachIn) return null;
   const extra = item.reachIn - item.baseHeight;
   if (!(extra > 0)) return null;
-  switch (normalizeRotation(item.rotation)) {
-    case 0: return { x: item.x, y: item.y + item.height, width: item.width, height: extra };
-    case 90: return { x: item.x - extra, y: item.y, width: extra, height: item.height };
-    case 180: return { x: item.x, y: item.y - extra, width: item.width, height: extra };
-    default: return { x: item.x + item.width, y: item.y, width: extra, height: item.height };
-  }
+  const [from, to] = item.reachSpan || [0, item.baseWidth];
+  const [ax, ay] = toWorld(item, [from, item.baseHeight]);
+  const [bx, by] = toWorld(item, [to, item.baseHeight + extra]);
+  return { x: Math.min(ax, bx), y: Math.min(ay, by), width: Math.abs(bx - ax), height: Math.abs(by - ay) };
 }
 
 /** The floor a free-standing recliner needs when fully extended, as a polygon turned with the chair. */
@@ -156,32 +163,121 @@ export function reachPolygon(item) {
   return zone ? [[zone.x, zone.y], [zone.x + zone.width, zone.y], [zone.x + zone.width, zone.y + zone.height], [zone.x, zone.y + zone.height]] : null;
 }
 
-/** The space a free-standing recliner needs behind it, from wallClearanceIn (inches). Null when it needs none. */
+/**
+ * The space a recliner needs behind it, from wallClearanceIn (inches), as a polygon. Null when it needs none.
+ * Only pieces that recline (a reach) carry a clearance; a corner wedge or a sleeper does not.
+ */
 export function backClearancePolygon(item) {
   const c = Number(item.wallClearanceIn);
-  if (!item.free || !(c > 0)) return null;
-  return turnedRect(item, { x: 0, y: -c, w: item.baseWidth, h: c });
+  if (!(c > 0)) return null;
+  if (item.free) return turnedRect(item, { x: 0, y: -c, w: item.baseWidth, h: c });
+  const { x, y, width, height } = item;
+  const box = (() => {
+    switch (normalizeRotation(item.rotation)) {
+      case 0: return { x, y: y - c, width, height: c }; // back at the top
+      case 90: return { x: x + width, y, width: c, height }; // seat faces left, back at the right
+      case 180: return { x, y: y + height, width, height: c };
+      default: return { x: x - c, y, width: c, height };
+    }
+  })();
+  return [[box.x, box.y], [box.x + box.width, box.y], [box.x + box.width, box.y + box.height], [box.x, box.y + box.height]];
 }
 
-/** Which recliners cannot fully extend because a wall or another piece is in the way. Warnings only. */
+/** Floor a piece needs kept clear: its footrest reach in front and its recline space behind. */
+export const clearZones = (item) => [reachPolygon(item), backClearancePolygon(item)].filter(Boolean);
+const outsideRoom = (polygon, room) => polygon.some(([x, y]) => x < -EPSILON || y < -EPSILON || x > room.width + EPSILON || y > room.height + EPSILON);
+
+/**
+ * True when `item` and every other piece can fully recline: the item's reach and recline space stay inside the room and off
+ * every other piece, no other piece sits in its zones, and no two recliners need the same floor (footrests or backs that
+ * would hit each other). Used by every placement and move, so the plan never offers a spot that breaks it.
+ */
+export function zonesClear(item, others, room) {
+  const own = clearZones(item);
+  if (own.some((zone) => outsideRoom(zone, room))) return false;
+  const body = polygonOf(item);
+  const plan = [item, ...others.filter((other) => other.id !== item.id)];
+  for (const other of others) {
+    if (other.id === item.id) continue;
+    const theirs = clearZones(other);
+    if (!own.length && !theirs.length) continue;
+    const otherBody = polygonOf(other);
+    if (own.some((zone) => polygonsOverlap(zone, otherBody))) return false;
+    if (theirs.some((zone) => polygonsOverlap(zone, body))) return false;
+    if (own.some((zone) => theirs.some((their) => zonesClash(item, zone, other, their, plan)))) return false;
+  }
+  return true;
+}
+
+const boxOf = (polygon) => { const xs = polygon.map(([x]) => x); const ys = polygon.map(([, y]) => y); return { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }; };
+const nextTo = (a, b, gap = 2) => Math.max(b.x - (a.x + a.width), a.x - (b.x + b.width)) <= gap && Math.max(b.y - (a.y + a.height), a.y - (b.y + b.height)) <= gap;
+const facing = (item) => turnVector(normalizeRotation(item.rotation), item.kind === 'corner' ? [1, 1] : [0, 1]);
+
+/**
+ * Whether two pieces' kept-clear floor collides. Pieces facing the same way or each other, and anything free-standing,
+ * collide when the floor they need overlaps. Two sectional pieces at right angles only meet across a corner, and there the
+ * tear pads decide: La-Z-Boy never puts recliners on both sides of a corner, and always allows a console, an armless chair
+ * or the stationary seat of a reclining loveseat between (Trouper, James, Ava, Palmer, Maddox, Acadia). So at a corner it
+ * is a clash only when both reclining seats sit right against the same corner piece.
+ */
+export function zonesClash(a, zoneA, b, zoneB, plan = []) {
+  if (!polygonsOverlap(zoneA, zoneB)) return false;
+  if (a.free || b.free || a.kind === 'corner' || b.kind === 'corner') return true;
+  if (dot(facing(a), facing(b)) !== 0) return true;
+  const boxA = boxOf(zoneA); const boxB = boxOf(zoneB);
+  return plan.some((corner) => corner.kind === 'corner' && nextTo(boxA, corner) && nextTo(boxB, corner));
+}
+
+/**
+ * Every recliner that could not fully recline in this plan: { id, code, name, reason, blocker?, clearance? }.
+ * reason: 'wall' (footrest hits a wall), 'piece' (footrest hits a piece), 'recliner' (two recliners need the same floor),
+ * 'back' (no room behind to recline: wall or piece). Each clashing pair of recliners is listed once.
+ */
 export function reachConflicts(items, room) {
   const conflicts = [];
+  const pairs = new Set();
   for (const item of items) {
     const zone = reachPolygon(item);
     if (!zone) continue;
-    const outside = zone.some(([x, y]) => x < -EPSILON || y < -EPSILON || x > room.width + EPSILON || y > room.height + EPSILON);
     const blocker = items.find((other) => other.id !== item.id && polygonsOverlap(zone, polygonOf(other)));
-    if (outside) conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'wall' });
-    else if (blocker) conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'piece', blocker: blocker.name });
-  }
-  // A recliner's back swings toward the wall: it needs the guide's minimum wall proximity behind it (e.g. 12" for a rocking recliner).
-  for (const item of items) {
-    const zone = backClearancePolygon(item);
-    if (zone && zone.some(([x, y]) => x < -EPSILON || y < -EPSILON || x > room.width + EPSILON || y > room.height + EPSILON)) {
-      conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'back', clearance: item.wallClearanceIn });
+    const clash = items.find((other) => other.id !== item.id && clearZones(other).some((their) => zonesClash(item, zone, other, their, items)));
+    if (outsideRoom(zone, room)) conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'wall' });
+    else if (blocker) conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'piece', blocker: blocker.name, blockerCode: blocker.code });
+    else if (clash) {
+      const pair = [item.id, clash.id].sort().join('|');
+      if (!pairs.has(pair)) { pairs.add(pair); conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'recliner', blocker: clash.name, blockerCode: clash.code }); }
     }
   }
+  // A recliner's back swings toward the wall: it needs its wall proximity behind it (La-Z-Time 4–12", rocking recliner 12–18").
+  for (const item of items) {
+    const zone = backClearancePolygon(item);
+    if (!zone) continue;
+    const blocker = items.find((other) => other.id !== item.id && (polygonsOverlap(zone, polygonOf(other)) || clearZones(other).some((their) => zonesClash(item, zone, other, their, items))));
+    if (outsideRoom(zone, room) || blocker) conflicts.push({ id: item.id, name: item.name, code: item.code, reason: 'back', clearance: item.wallClearanceIn, blocker: outsideRoom(zone, room) ? '' : blocker.name, blockerCode: outsideRoom(zone, room) ? '' : blocker.code });
+  }
   return conflicts;
+}
+
+/** One line for the layout check. */
+export function describeReachConflict(entry) {
+  if (entry.reason === 'back') return entry.blocker ? `${entry.code} needs ${entry.clearance}″ clear behind it to recline; ${entry.blockerCode} is in the way.` : `${entry.code} needs ${entry.clearance}″ from the wall to recline. Move it out from the wall.`;
+  if (entry.reason === 'recliner') return `${entry.code} and ${entry.blockerCode} would hit each other when both recline.`;
+  if (entry.reason === 'wall') return `${entry.code} cannot fully recline: a wall is in the way.`;
+  return `${entry.code} cannot fully recline: ${entry.blockerCode || entry.blocker} is in the way.`;
+}
+
+/** How far each side of an upright piece's kept-clear floor reaches past its body: { left, top, right, bottom } in inches. */
+export function clearMargins(item) {
+  const margins = { left: 0, top: 0, right: 0, bottom: 0 };
+  if (item.free && (Number(item.rotation) || 0) % 90) return margins;
+  for (const zone of clearZones(item)) {
+    const xs = zone.map(([x]) => x); const ys = zone.map(([, y]) => y);
+    margins.left = Math.max(margins.left, item.x - Math.min(...xs));
+    margins.top = Math.max(margins.top, item.y - Math.min(...ys));
+    margins.right = Math.max(margins.right, Math.max(...xs) - (item.x + item.width));
+    margins.bottom = Math.max(margins.bottom, Math.max(...ys) - (item.y + item.height));
+  }
+  return margins;
 }
 
 const SNAP_DISTANCE = 6;
@@ -195,7 +291,8 @@ export function snapToEdges(item, others, room, distance = SNAP_DISTANCE) {
   const tryY = (target) => { const gap = Math.abs(target - y); if (gap < bestY) { bestY = gap; y = target; } };
   const startX = x;
   const startY = y;
-  tryX(0); tryX(room.width - item.width); tryY(0); tryY(room.height - item.height);
+  const keep = clearMargins(item); // a recliner snaps to its clearance line, never flush to the wall behind it
+  tryX(keep.left); tryX(room.width - item.width - keep.right); tryY(keep.top); tryY(room.height - item.height - keep.bottom);
   for (const other of others) {
     if (other.id === item.id) continue;
     const reachesY = Math.min(startY + item.height, other.y + other.height) - Math.max(startY, other.y) > -distance;
@@ -217,7 +314,8 @@ export function resolveMove(items, id, wanted, room, { snap = true } = {}) {
   if (!current) return items;
   const others = items.filter((item) => item.id !== id);
   const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
-  const target = { ...current, x: clamp(wanted.x, 0, room.width - current.width), y: clamp(wanted.y, 0, room.height - current.height) };
+  const keep = clearMargins(current); // a recliner stops where its footrest and back still clear the walls
+  const target = { ...current, x: clamp(wanted.x, keep.left, room.width - current.width - keep.right), y: clamp(wanted.y, keep.top, room.height - current.height - keep.bottom) };
   const candidates = [snap ? snapToEdges(target, others, room) : target];
   if (snap) candidates.push(target);
   candidates.push({ ...target, y: current.y }, { ...target, x: current.x });
@@ -298,6 +396,30 @@ export function formatInches(value) {
   return inches ? `${feet}′ ${inchText}″` : `${feet}′`;
 }
 
+/**
+ * Room sizes in feet, width (the long wall, drawn across the iPad) by depth. Typical North American living rooms run
+ * about 12 x 18 to 16 x 20 ft (220 to 340 sq ft); condo living rooms about 11 x 14 to 12 x 16 ft. "Average" is the default.
+ */
+export const ROOM_SIZES = [
+  { key: 'condo', label: 'Condo', width: 14, depth: 12 },
+  { key: 'average', label: 'Average', width: 18, depth: 14 },
+  { key: 'family', label: 'Family room', width: 20, depth: 16 },
+  { key: 'open', label: 'Open concept', width: 24, depth: 18 },
+];
+export const DEFAULT_ROOM = ROOM_SIZES[1];
+export const ROOM_LIMITS = { min: 8, max: 40 };
+export const clampRoomFeet = (value, fallback = ROOM_LIMITS.min) => {
+  const number = Math.round(Number(value));
+  return Number.isFinite(number) && number > 0 ? Math.max(ROOM_LIMITS.min, Math.min(ROOM_LIMITS.max, number)) : fallback;
+};
+/** The size a saved room should open at. Rooms saved before sizes existed that are smaller than the default open at the default. */
+export function savedRoomSize(saved = {}) {
+  const width = Number(saved.roomWidth) > 0 ? clampRoomFeet(saved.roomWidth) : DEFAULT_ROOM.width;
+  const depth = Number(saved.roomDepth) > 0 ? clampRoomFeet(saved.roomDepth) : DEFAULT_ROOM.depth;
+  if (!(saved.roomVersion >= 2) && width <= DEFAULT_ROOM.width && depth <= DEFAULT_ROOM.depth) return { width: DEFAULT_ROOM.width, depth: DEFAULT_ROOM.depth };
+  return { width, depth };
+}
+
 /** Starting layouts the Studio can offer. Each is shown only for collections whose pieces actually build and validate. */
 export const PRESET_LAYOUTS = [
   ['loveseat', 'Loveseat'], ['sofa-three', 'Sofa'], ['sofa-console', 'Sofa with console'], ['straight-chaise', 'Sofa with chaise'],
@@ -305,6 +427,44 @@ export const PRESET_LAYOUTS = [
 ];
 
 const pick = (pieces, pattern) => pieces.find((piece) => pattern.test(piece.key) && !/attached_corner/i.test(piece.key));
+
+/**
+ * An L built out from one corner: `run` pieces go along the back wall away from the corner, `leg` pieces come down the side
+ * wall, each list starting at the corner. Mirrored, the corner is at the right and the leg comes down the right side.
+ */
+function buildL(make, room, corner, run, leg, mirrored) {
+  const c = make(corner, 0, 0, 0, { mirror: mirrored });
+  const runItems = run.map((piece) => make(piece, 0, 0, 0));
+  const legItems = leg.map((piece) => make(piece, 0, 0, mirrored ? 90 : 270));
+  if (!c || runItems.some((item) => !item) || legItems.some((item) => !item)) return null;
+  const runWidth = runItems.reduce((sum, item) => sum + item.width, 0);
+  const width = Math.max(c.width + runWidth, ...legItems.map((item) => item.width));
+  const height = Math.max(c.height + legItems.reduce((sum, item) => sum + item.height, 0), ...runItems.map((item) => item.height));
+  const ox = (room.width - width) / 2; const oy = (room.height - height) / 2;
+  const cornerItem = { ...c, x: mirrored ? ox + width - c.width : ox, y: oy };
+  const placed = [cornerItem];
+  let cursor = mirrored ? cornerItem.x : cornerItem.x + cornerItem.width;
+  for (const item of runItems) { placed.push({ ...item, x: mirrored ? cursor - item.width : cursor, y: oy }); cursor += mirrored ? -item.width : item.width; }
+  let down = oy + cornerItem.height;
+  for (const item of legItems) { placed.push({ ...item, x: mirrored ? cornerItem.x + cornerItem.width - item.width : cornerItem.x, y: down }); down += item.height; }
+  return placed;
+}
+
+/** A U: corner, middle, mirrored corner along the back wall, with a leg coming down from each corner. */
+function buildU(make, room, corner, middle, legLeft, legRight) {
+  const a = make(corner, 0, 0, 0); const b = make(corner, 0, 0, 0, { mirror: true }); const m = make(middle, 0, 0, 0);
+  const lefts = legLeft.map((piece) => make(piece, 0, 0, 270)); const rights = legRight.map((piece) => make(piece, 0, 0, 90));
+  if (!a || !b || !m || [...lefts, ...rights].some((item) => !item)) return null;
+  const width = a.width + m.width + b.width;
+  const height = a.height + Math.max(lefts.reduce((sum, item) => sum + item.height, 0), rights.reduce((sum, item) => sum + item.height, 0));
+  const ox = (room.width - width) / 2; const oy = (room.height - height) / 2;
+  const placed = [{ ...a, x: ox, y: oy }, { ...m, x: ox + a.width, y: oy }, { ...b, x: ox + a.width + m.width, y: oy }];
+  let down = oy + a.height;
+  for (const item of lefts) { placed.push({ ...item, x: ox, y: down }); down += item.height; }
+  down = oy + b.height;
+  for (const item of rights) { placed.push({ ...item, x: ox + width - item.width, y: down }); down += item.height; }
+  return placed;
+}
 
 /**
  * Starting layouts built edge to edge from the catalog dimensions. Returns null when the collection
@@ -337,34 +497,28 @@ export function presetItems(kind, profile, pieces, room) {
     const top = make(run, originX, originY);
     const legX = kind === 'l-standard' ? top.x : top.x + top.width - b.width;
     items = [top, make(leg, legX, top.y + top.height, legTurn)];
-  } else if (kind === 'l-standard' || kind === 'l-console') {
-    if (!left || !right || !corner || (kind === 'l-console' && !console)) return null;
-    const c = size(corner); const l = size(right, 270); const r = size(left); const s = kind === 'l-console' ? size(console) : null;
-    if (!c || !l || !r || (kind === 'l-console' && !s)) return null;
-    const runWidth = c.width + (s ? s.width : 0) + r.width;
-    const totalWidth = Math.max(runWidth, l.width);
-    const originX = (room.width - totalWidth) / 2;
-    const originY = (room.height - (c.height + l.height)) / 2;
-    const cornerItem = make(corner, originX, originY);
-    const down = make(right, cornerItem.x, cornerItem.y + cornerItem.height, 270);
-    const runY = () => cornerItem.y; // run pieces sit flush against the same wall as the corner's back
-    items = [down, cornerItem];
-    let cursor = cornerItem.x + cornerItem.width;
-    if (s) { const consoleItem = make(console, cursor, runY()); items.push(consoleItem); cursor += consoleItem.width; }
-    items.push(make(left, cursor, runY()));
-  } else if (kind === 'u-shape') {
-    if (!left || !right || !corner || !middle) return null;
-    const c = size(corner); const m = size(middle); const l = size(right, 270); const r = size(left, 90);
-    if (!c || !m || !l || !r) return null;
-    const totalWidth = c.width * 2 + m.width;
-    const originX = (room.width - totalWidth) / 2;
-    const originY = (room.height - (c.height + Math.max(l.height, r.height))) / 2;
-    const cornerLeft = make(corner, originX, originY, 0);
-    const mid = make(middle, cornerLeft.x + cornerLeft.width, cornerLeft.y, 0);
-    const cornerRight = make(corner, mid.x + mid.width, originY, 0, { mirror: true });
-    const leftSeat = make(right, cornerLeft.x, cornerLeft.y + cornerLeft.height, 270);
-    const rightSeat = make(left, cornerRight.x + cornerRight.width - r.width, cornerRight.y + cornerRight.height, 90);
-    items = [leftSeat, cornerLeft, mid, cornerRight, rightSeat];
+  } else if (['l-standard', 'l-mirror', 'l-middle', 'l-console', 'u-shape'].includes(kind)) {
+    if (!left || !right || !corner) return null;
+    if ((kind === 'l-middle' || kind === 'u-shape') && !middle) return null;
+    if (kind === 'l-console' && !console) return null;
+    // Spacers La-Z-Boy's tear pads put beside a corner so two recliners never meet there: an armless chair, a console, or both.
+    const chair = pieces.find((piece) => /armless_(?:chair|middle)$/i.test(piece.key) && !make(piece, 0, 0)?.reachIn);
+    const spacers = [[], ...(chair ? [[chair]] : []), ...(console ? [[console]] : []), ...(chair && console ? [[chair, console]] : [])];
+    const tries = [];
+    if (kind === 'u-shape') {
+      // Both legs alike: a lopsided U is not a layout anyone would recommend, so if no even U lets every seat recline, none is offered.
+      for (const mid of [middle, ...(chair && chair !== middle ? [chair] : [])]) for (const a of spacers) tries.push({ mid, a, b: a });
+    } else for (const a of spacers) for (const b of spacers) tries.push({ a, b });
+    tries.sort((one, two) => one.a.length + one.b.length - (two.a.length + two.b.length));
+    const runOf = (spacer) => (kind === 'l-standard' ? [...spacer, left] : kind === 'l-mirror' ? [...spacer, right] : kind === 'l-middle' ? [...spacer, middle, left] : [...spacer.filter((piece) => piece !== console), console, left]);
+    const legOf = (spacer) => [...spacer, kind === 'l-mirror' ? left : right];
+    for (const attempt of tries) {
+      const built = kind === 'u-shape'
+        ? buildU(make, room, corner, attempt.mid, legOf(attempt.a), [...attempt.b, left])
+        : buildL(make, room, corner, runOf(attempt.a), legOf(attempt.b), kind === 'l-mirror');
+      if (built && built.every((item, index) => item && isFree(item, built.slice(0, index), room))) { items = built; break; }
+    }
+    if (!items) return null;
   } else if (kind === 'straight-chaise') {
     // Left/right is the sitter's. Seen from above the right-arm end sits at the drawing's left.
     const startPiece = chaiseRight || (chaiseLeft ? right : null);
@@ -549,19 +703,22 @@ export function placementCandidates(draft, items, room) {
 
 /**
  * Order candidate spots best first. `validate(items)` returns the layout checks (errors/warnings) for a trial plan; spots that
- * break a layout rule sort last. Reach conflicts, then closeness to the selected or newest piece, then wall contact, break ties.
+ * break a layout rule sort last, and so do spots where a recliner could not fully recline (`clearanceOk` false). Closeness to the
+ * selected or newest piece, then wall contact, break ties.
  */
-export function rankPlacements(draft, candidates, items, room, { validate, selectedId } = {}) {
+export function rankPlacements(draft, candidates, items, room, { validate, selectedId, others = [] } = {}) {
   const newest = items[items.length - 1]?.id;
   return candidates.map((spot) => {
     const box = rotatedSize(draft.baseWidth, draft.baseHeight, spot.rotation);
     const trial = { ...draft, ...spot, width: box.width, height: box.height };
     const plan = applyPlacement(items, draft, spot);
+    const conflicts = reachConflicts([...plan, ...others], room); // free-standing chairs count too
     const checks = validate ? validate(plan) : { errors: [] };
-    const blocked = reachConflicts(plan, room).length;
+    const errors = [...checks.errors, ...conflicts.map(describeReachConflict)];
+    const blocked = conflicts.length;
     const wall = [trial.x, trial.y, room.width - (trial.x + trial.width), room.height - (trial.y + trial.height)].some((gap) => gap <= 1) ? 0 : 1;
     const anchorRank = spot.anchorId === selectedId ? 0 : spot.anchorId === newest ? 1 : 2;
-    return { ...spot, width: box.width, height: box.height, errors: checks.errors, score: checks.errors.length * 100 + blocked * 10 + anchorRank * 3 + wall + (spot.shift ? 2 : 0) };
+    return { ...spot, width: box.width, height: box.height, errors, clearanceOk: blocked === 0, score: checks.errors.length * 100 + blocked * 100 + anchorRank * 3 + wall + (spot.shift ? 2 : 0) };
   }).sort((a, b) => a.score - b.score);
 }
 

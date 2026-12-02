@@ -85,6 +85,38 @@ export function getMechanismsForModel(catalog, modelCode) {
   return [...found.values()];
 }
 
+/**
+ * Space a reclining style needs behind it, in inches: { inches, range }. The style's own la-z-boy.com figure wins
+ * (style index wallClearanceIn). Otherwise the mechanism's wall proximity from the product guide; when that is a range
+ * (La-Z-Time 4–12"), the plan uses the top of the range so the back never hits the wall. Null when no source gives one
+ * or the mechanism needs none (stationary, DUO: 0").
+ */
+export function getWallClearance(catalog, prefix, modelCode) {
+  const own = Number(getGuideStyle(catalog, modelCode, prefix)?.wallClearanceIn);
+  if (own > 0) return { inches: own, range: null };
+  const range = getMechanismForPrefix(catalog, prefix)?.wallProximityIn;
+  if (!Array.isArray(range) || !(Math.max(...range) > 0)) return null;
+  return { inches: Math.max(...range), range: range[0] === range[1] ? null : range };
+}
+
+/**
+ * A sectional profile with what the Room Builder needs to keep recliners clear. Each piece gets its fully extended depth
+ * when the profile lacks one and the style index lists it for that exact style (Palmer 44A-800: 64"), and every reclining
+ * piece gets the space it needs behind it (getWallClearance: the style's own figure, else the top of its mechanism's
+ * wall-proximity range). Pieces that do not recline are unchanged.
+ */
+export function withReclineData(catalog, profile) {
+  if (!profile?.pieces?.length) return profile;
+  return { ...profile, pieces: profile.pieces.map((piece) => {
+    const code = String(piece.code || piece.variants?.[0]?.code || '').split('/')[0].trim();
+    if (!code) return piece;
+    const extended = Number(piece.fully_extended_in) > 0 ? Number(piece.fully_extended_in) : Number(getGuideStyle(catalog, profile.model_code, code)?.dims?.fullyExtended) || null;
+    if (!extended) return piece;
+    const clearance = getWallClearance(catalog, code, profile.model_code);
+    return { ...piece, fully_extended_in: extended, ...(clearance ? { wall_clearance_in: clearance.inches, wall_clearance_range: clearance.range } : {}) };
+  }) };
+}
+
 /** "12–18"", "0"" or "" when the guide does not state wall proximity. */
 export function formatWallProximity(range) {
   if (!Array.isArray(range)) return '';

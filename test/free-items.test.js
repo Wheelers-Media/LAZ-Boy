@@ -39,7 +39,9 @@ test('polygons of a free item at 90 degrees match its box', () => {
   const xs = poly.map((p) => p[0]); const ys = poly.map((p) => p[1]);
   assert.ok(Math.abs(Math.min(...xs) - 10) < 0.01 && Math.abs(Math.max(...xs) - (10 + item.width)) < 0.01);
   assert.ok(Math.abs(Math.max(...ys) - (10 + item.height)) < 0.01);
-  assert.ok(isFree({ ...item, x: 10, y: 10 }, [], room));
+  // Turned 90 degrees the seat faces left: at x = 10 its footrest would run into the wall, so the spot is refused.
+  assert.equal(isFree({ ...item, x: 10, y: 10 }, [], room), false);
+  assert.ok(isFree({ ...item, x: 10 + (item.reachIn - item.baseHeight), y: 10 }, [], room));
   assert.equal(polygonsOverlap(poly, poly), true);
 });
 
