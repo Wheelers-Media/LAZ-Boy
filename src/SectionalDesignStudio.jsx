@@ -16,7 +16,7 @@ const WALL = 4;
 const MARGIN = 18;
 
 /** Top-down drawing of one piece, in real inches. At rotation 0 the back is at the top and the seat faces down. */
-function PieceArt({ item }) {
+export function PieceArt({ item }) {
   if (item.free && item.kind !== 'ottoman') return <ChairArt item={item} />;
   const w = item.baseWidth;
   const d = item.baseHeight;
@@ -39,7 +39,7 @@ function PieceArt({ item }) {
   const seatWidth = (to - from) / seatCount;
   const cushion = (index) => <rect key={index} className="fp-cushion" x={from + index * seatWidth + 0.8} y={back + 0.8} width={seatWidth - 1.6} height={d - back - 1.6} rx="2.5" />;
   const cornerCushion = item.attachedCorner && <rect className="fp-cushion" x={(item.attachedCorner === 'left' ? back : w - back - cornerSeat) + 0.8} y={back + 0.8} width={cornerSeat - 1.6} height={d - back - 1.6} rx="2.5" />;
-  const recliner = Boolean(item.reachIn);
+  const recliner = Boolean(item.reachIn) && !/sleep/i.test(item.key); // a sleeper's reach is the bed, not a recline
   if (kind === 'console') {
     return <g><rect className="fp-body" width={w} height={d} rx="2.5" /><rect className="fp-back" x="1.5" y="1.5" width={w - 3} height={d * 0.34} rx="1.5" />
       <circle className="fp-detail" cx={w / 2 - 3.6} cy={d * 0.66} r="2.2" /><circle className="fp-detail" cx={w / 2 + 3.6} cy={d * 0.66} r="2.2" /></g>;
@@ -48,21 +48,18 @@ function PieceArt({ item }) {
     return <g><rect className="fp-body" width={w} height={d} rx="4" /><rect className="fp-cushion" x="1.5" y="1.5" width={w - 3} height={d - 3} rx="3" /><path className="fp-stitch" d={`M${w / 2} 4V${d - 4}M4 ${d / 2}H${w - 4}`} /></g>;
   }
   if (kind === 'corner') {
-    // Wedge corner: square outer corner with the back running along two walls, and a 45 degree front. The two faces
-    // where neighbours attach are `attach` long (published D); the footprint is the published W on both axes.
+    // Corner: the back runs along the two walls (top and left) and the seat faces the inner corner, where the
+    // neighbours attach on the right and bottom faces (`attach` long, published D). The footprint is L x L.
+    // Tear pads (2026-12-02 check): a "Rounded Corner" (44C, 60C, 8C0) has a quarter-circle BACK centred on the inner
+    // corner, with a small chamfer at the seat front; a square corner (6CC) has a square back. Both show one seat cushion.
     const attach = Math.min(item.attachIn || w * 0.6, w);
     const t = back;
-    const m = (w + attach) / 2;
-    // A "Rounded Corner Unit" (guide category) has a curved front; anything else keeps the straight 45 degree front.
-    const rounded = item.cornerShape === 'rounded' && attach < w;
-    const c = (m + w) / 2; // control point pulled toward the outer corner so the front bows out
-    const peak = (m + c) / 2; // where that curve crosses the diagonal
-    const front = rounded ? `Q${c} ${c} ${attach} ${w}` : `L${attach} ${w}`;
-    const outline = `M0 0H${w}V${attach}${front}H0Z`;
-    const halfA = rounded ? `M${t} ${t}H${w}V${attach}Q${(w + c) / 2} ${(attach + c) / 2} ${peak} ${peak}Z` : `M${t} ${t}H${w}V${attach}L${m} ${m}Z`;
-    const halfB = rounded ? `M${t} ${t}L${peak} ${peak}Q${(attach + c) / 2} ${(w + c) / 2} ${attach} ${w}H${t}Z` : `M${t} ${t}L${m} ${m}L${attach} ${w}H${t}Z`;
+    const rounded = item.cornerShape === 'rounded';
+    const r = w - t;
+    const outline = rounded ? `M0 ${w}A${w} ${w} 0 0 1 ${w} 0V${attach}L${attach} ${w}Z` : `M0 0H${w}V${attach}L${attach} ${w}H0Z`;
+    const seat = rounded ? `M${t} ${w}A${r} ${r} 0 0 1 ${w} ${t}V${attach}L${attach} ${w}Z` : `M${t} ${t}H${w}V${attach}L${attach} ${w}H${t}Z`;
     return <g><path className="fp-body fp-corner" d={outline} /><path className="fp-back" d={outline} />
-      <path className="fp-cushion fp-corner" d={halfA} /><path className="fp-cushion fp-corner" d={halfB} /></g>;
+      <path className="fp-cushion fp-corner" d={seat} /></g>;
   }
   return <g><rect className="fp-body" width={w} height={d} rx="3" /><rect className="fp-back" width={w} height={back} rx="2" />
     {item.attachedCorner && <rect className="fp-back" x={item.attachedCorner === 'left' ? 0 : w - back} width={back} height={d} rx="2" />}
@@ -94,7 +91,7 @@ const labelPoint = (item) => {
   if (item.free) return { x: item.x + item.width / 2, y: item.y + item.height / 2 };
   const { x, y, baseWidth: w, baseHeight: d } = item;
   let lx = w / 2; let ly = d / 2;
-  if (item.kind === 'corner') { lx = w * 0.42; ly = w * 0.42; }
+  if (item.kind === 'corner') { const at = item.cornerShape === 'rounded' ? 0.62 : 0.42; lx = w * at; ly = w * at; }
   if (item.mirror) lx = w - lx;
   switch (normalizeRotation(item.rotation)) {
     case 90: return { x: x + d - ly, y: y + lx };

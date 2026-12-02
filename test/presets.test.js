@@ -99,3 +99,18 @@ test('Select covers are recognised per style (no upcharge): Paxton Novan, Shiloh
   assert.equal(shiloh({ code: 'LB206099' }), false, 'Sutton is Select only in 32, 54, 77, 87');
   assert.equal(selectCoverMatcher(withIndex, '795', '010'), null, 'no Select list for that style');
 });
+
+test('Acadia and Armitage build the straight sofa and middle-seat L their tear pads show (2026-12-02)', () => {
+  const room = { width: 1200, height: 1200 };
+  const span = (items) => Math.max(...items.map((i) => i.x + i.width)) - Math.min(...items.map((i) => i.x));
+  for (const [code, sofa, lMiddle] of [['811', 124, 129.5], ['812', 124, 129]]) {
+    const profile = catalog.product_profiles.find((p) => String(p.model_code) === code);
+    const pieces = sectionalPiecesForFamily(catalog, profile.sectional_family, code);
+    const straight = presetItems('sofa-three', profile, pieces, room);
+    assert.ok(straight, `${code} sofa`);
+    assert.equal(span(straight), sofa, `${code} 8BU + 8M0 + 8AU`);
+    const l = presetItems('l-middle', profile, pieces, room);
+    assert.ok(l, `${code} L with middle seat`);
+    assert.equal(span(l), lMiddle, `${code} 8C0 + 8M0 + 8AU`);
+  }
+});

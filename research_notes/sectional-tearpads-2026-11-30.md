@@ -44,3 +44,17 @@ Armitage 8M0 is 42" high, as its tear pad says.
 - Alani 60L/60R chaise depth: tear pad 64", guide 66".
 - James SC4 console depth: tear pad 37.5", guide 38.5". James 44C depth: tear pad 39", guide 39.5".
 - Wilmette height: tear pad 37", guide 34".
+
+## Visual check of the tear pad drawings (2026-12-02)
+The 14 PDFs were uploaded to the project and every page was compared with the builder's drawings and presets.
+- Fixed: rounded corners (44C on Trouper/Ava/James/Maddox/Palmer, 60C on Collins/Meyer/Charlie, 8C0 on Acadia/Armitage)
+  have a quarter-circle back centred on the inner corner and a small chamfer at the seat front. The builder had drawn a
+  square back with a bowed front. Square corners (6CC) keep the square back. All corners now show one seat cushion,
+  as the tear pad photos do.
+- Fixed: Acadia and Armitage now offer the straight sofa (8BU + 8M0 + 8AU, 124") and the middle-seat L; their armless
+  pieces (8M0 armless_middle, 8SU armless_power_recliner) were not recognised as middle seats.
+- Fixed: sleeper pieces (6SP) no longer show a recline mark.
+- Matches: every piece code, W x D, and the overall size of every arrangement checked (corner run + neighbours).
+  Wilmette's attached-corner sofas show 2 seats plus the corner seat, as on the floor.
+- Open: Tahoe's tear pad has no 60A/60B arm chairs (arms come from 6AL/6AR storage arms), but the April 2026 guide
+  lists 60A-632 and 60B-632. Both stay in the builder; confirm with the price book before quoting a 60A/60B.

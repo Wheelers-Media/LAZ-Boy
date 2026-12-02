@@ -314,7 +314,7 @@ export function presetItems(kind, profile, pieces, room) {
   const left = pick(pieces, /^LA_(?:recliner|chair|loveseat|sofa|power)/i) || pick(pieces, /^LA_(?:recliner|chair|loveseat|sofa)/i);
   const right = pick(pieces, /^RA_(?:recliner|chair|loveseat|sofa|power)/i) || pick(pieces, /^RA_(?:recliner|chair|loveseat|sofa)/i);
   const corner = pick(pieces, /^corner/i);
-  const middle = pick(pieces, /armless_(?:chair|loveseat|recliner)/i);
+  const middle = pick(pieces, /armless_(?:chair|loveseat|recliner|middle|power_recliner)/i);
   const console = pick(pieces, /console/i);
   const chaiseLeft = pick(pieces, /^LA_chaise/i);
   const chaiseRight = pick(pieces, /^RA_chaise/i);
