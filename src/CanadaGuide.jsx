@@ -4,6 +4,8 @@ const PROVENANCE = {
   dealer: { label: 'One dealer group', hint: 'Ottawa / Gatineau / Kingston dealer. Not La-Z-Boy Canada policy; another store may differ.' },
   'corporate-us': { label: 'La-Z-Boy US page', hint: 'From the US customer-care pages. Confirm the Canadian version before quoting.' },
   app: { label: 'Cross-checked with this app', hint: 'Compared against the app’s own data.' },
+  'lzb-training': { label: 'La-Z-Boy training', hint: 'From a La-Z-Boy training sheet or binder. The current price book and written warranty decide.' },
+  'lzb-canada': { label: 'La-Z-Boy Canada program', hint: 'A Canada-only program or catalog from a past season. Confirm it is still current before offering.' },
 };
 
 export function ProvenanceTag({ kind, asOf }) {
@@ -12,13 +14,13 @@ export function ProvenanceTag({ kind, asOf }) {
   return <span className={`prov-tag prov-${kind}`} title={info.hint}>{info.label}{asOf ? ` · ${asOf}` : ''}</span>;
 }
 
-/** Canadian floor guide cards (public/canada-floor-guide-2026.json). Static reference text; every card says where it came from. */
-export function CanadaGuide({ guide }) {
+/** Reference cards with q/a sections (public/canada-floor-guide-2026.json, public/training-library-2026.json). Static text; every card says where it came from. */
+export function CanadaGuide({ guide, title = 'Canadian floor guide', blurb = 'Lift-chair tax, fit check, delivery fit, service claims, and claims to avoid.' }) {
   const sections = guide?.sections || [];
   if (!sections.length) return null;
   return (
     <details className="support-card card fold-card support-topics canada-guide">
-      <summary><div className="module-head"><div><h2>Canadian floor guide</h2><p>Lift-chair tax, fit check, delivery fit, service claims, and claims to avoid.</p></div></div></summary>
+      <summary><div className="module-head"><div><h2>{title}</h2><p>{blurb}</p></div></div></summary>
       {sections.map((section) => (
         <details className="support-topic" key={section.id}>
           <summary>{section.title} <ProvenanceTag kind={section.provenance} asOf={section.asOf} /></summary>

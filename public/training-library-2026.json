@@ -1,0 +1,191 @@
+{
+  "_meta": {
+    "title": "Training library 2026",
+    "built": "Hand-written on 2026-12-02 from project training documents that were not yet in the app (listed per section). Read-only reference; nothing here changes a style, price, cover or warranty record.",
+    "rules": "Prices in the source documents are left out on purpose: this app is not a pricing system. Warranty lines are quoted as the training document states them; the current price book and written warranty decide. Sections taken from scanned binders were read by OCR and checked by eye; a code that looks wrong should be checked against the price book."
+  },
+  "sections": [
+    {
+      "id": "recliner-quiz-greet",
+      "title": "Recliner Quiz → Comfort Compass Greet",
+      "provenance": "lzb-training",
+      "asOf": "2025-05",
+      "note": "La-Z-Boy's online Recliner Quiz is a discovery tool, not a closing tool. The sit test and your expertise still finish the sale. The quiz does not cover customization; that is your job.",
+      "items": [
+        { "q": "Who is the quiz for?", "a": "A confidently comfortable guest shopping for a new recliner. It is four questions, scored on product attributes, and returns three recliner matches on purpose so the guest comes in to sit-test rather than buying one product online." },
+        { "q": "What does a quiz lead look like?", "a": "If the guest leaves an email and ticks 'contact me', the store gets an email with their answers and their 3 matches. Treat it as a very warm lead: contact them as soon as possible to book an in-store fit. Be ready with alternates that also match their answers." },
+        { "q": "Greet when they walk in with quiz results", "a": "1) Welcome, then pause for their response. 2) A non-business greeting. 3) Ask if they've been in before, or whether the quiz brought them in to try the chairs. 4) Introduce yourself and exchange names. 5) Introduce the current sale, starting with the recliners they matched. 6) Ask what room or project they're getting ideas for and where the recliner will live; if the results email already names the room, go straight to where it will live." },
+        { "q": "Transition into Discover", "a": "\"Let's use the 3 recliners you were matched with as a point of reference for dialing in the perfect fit. I also have a couple in mind that align with your style and feature criteria.\"" }
+      ],
+      "source": "Recliner Quiz – Greet SOP (La-Z-Boy Retail Education, issued May 2025)"
+    },
+    {
+      "id": "genuine-recliner",
+      "title": "What every genuine La-Z-Boy recliner has",
+      "provenance": "lzb-training",
+      "asOf": "training binder",
+      "note": "Use these as feature → benefit pairs on the floor. Confirm the exact style's spec in the price book before quoting a number.",
+      "items": [
+        { "q": "Tested mechanism", "a": "Patented mechanism tested for 100,000 recline cycles with a 300 lb user, with a limited lifetime warranty on the mechanism. Benefit: it keeps working smoothly for years." },
+        { "q": "Independent reclining back", "a": "The back reclines without opening the legrest, so the guest can lean back and still rock or glide." },
+        { "q": "Hinged ('married') seat and back", "a": "Seat and back move together, so there is no gap at the lower back: full support in every position." },
+        { "q": "Adjustable back tension", "a": "Two wing nuts under the seat (dials on the 017 glider) set how easily the back reclines, matched to the user's weight and strength." },
+        { "q": "4-sided unibody frame", "a": "Keeps the mechanism straight and true and carries the user's weight on a separate seat box, not on the mechanism alone. Limited lifetime warranty on frame and springs." },
+        { "q": "16-position tilt ratchet (rocker recliners)", "a": "Lets the user find their perfect pitch. Not on wall recliners or gliders." },
+        { "q": "3-position locking legrest", "a": "The legs stay supported and the legrest won't droop, even for tall or heavy-legged users." },
+        { "q": "Hardwood rocker blocks and solid steel drive rod", "a": "Smooth rocking that lasts; the drive rod puts all the effort into opening and closing the legrest." },
+        { "q": "Removable, locking back", "a": "Easier delivery through tight doorways, and the back can't lift off in use." },
+        { "q": "Three motions", "a": "Rocker recliner (rocks), wall recliner (no rock, close to the wall), swivel glider recliner (level front-to-back glide). Power is available across the line." },
+        { "q": "Summit Series (776 Redwood, 777 Randell, 805 Ace)", "a": "Everything in a regular recliner plus: solid hardwood tall base (1.5\" taller), wider seat and back with an extra spring (5 vs 4), heavier-gauge mechanism, a stabilizing bar for the drive rod, firmer seat foam (2.5 lb vs 1.8 lb density), a legrest 3\" longer, and an elongated handle. Power versions: 10U, 10X and 16X." }
+      ],
+      "source": "La-Z-Boy recliner exclusive-features sheets and mechanism summary, in the training binder (Specialty Fabrics & Reference Tables scan, pp. 45–50)"
+    },
+    {
+      "id": "mechanism-one-pagers",
+      "title": "Motion one-pagers: glider, Reclina-Way, La-Z-Time, duo",
+      "provenance": "lzb-training",
+      "asOf": "training one-pagers",
+      "note": "Wall proximity is approximate and depends on back height. The mechanism guide in this app has the per-prefix detail; these are the floor talking points.",
+      "items": [
+        { "q": "Glider vs rocker", "a": "A rocker moves up and down; a glider moves front to back in a swing. La-Z-Boy 017 swivel gliders come with a 360° ball-bearing pie-shaped swivel base, locked at delivery. The customer chooses: delivery removes the stabilizing hardware to allow swivel, or leaves it so the chair doesn't swivel." },
+        { "q": "017 swivel glider features", "a": "Hinged back with lower lumbar support; independent recline while gliding or swivelling; 1-position double-locking footrest; level swing-glide; adjustable back tension; swivel base sits flat on the floor; about 11\" wall proximity. Not available in power." },
+        { "q": "Reclina-Way sofas (330, 320, 390)", "a": "Two wall recliners in one frame, each independent. 3-position double-locking footrest, track-and-wheel glide away from the wall, about 3–5\" from the wall. Removable hinged backs, unibody frame." },
+        { "q": "PowerRecline XRw (33P, 32P, 39P)", "a": "4-button, 2-motor: back and footrest move independently or together. Upright to full recline in 6 seconds, spring-tension legrest safety release, 9-volt battery backup, USB port. Right-hand control standard; left-hand available." },
+        { "q": "PowerRecline XRw+ (33H, 32H, 39H)", "a": "Everything in XRw plus a powered headrest (0–55°), power lumbar (0–3.5\" extra support), headrest safety return, all on a hand wand; 4 motors." },
+        { "q": "La-Z-Time manual (440, 480, 490, 410)", "a": "Latch-style trigger or hidden activator (style-specific). Independent recline, 1-position cam-adjustable legrest (light setting = easier to close, heavy = more support), double-locking footrest, about 3–5\" from the wall. 3-sided frame." },
+        { "q": "La-Z-Time Power (44P, 48P, 49P, 41P)", "a": "2-button, 1-motor: back and footrest move together. 6 seconds to full recline, mechanical safety stop if the legrest is blocked, 9-volt battery backup, USB port." },
+        { "q": "La-Z-Time Power Headrest (44U, 48U, 49U, 41U)", "a": "La-Z-Time Power plus an independently powered headrest with safety return; 4-button control; USB." },
+        { "q": "duo (stationary look, power recline)", "a": "Zero wall proximity, so it can go tight to the wall or anywhere in the room. Two-button power with USB, about 13 seconds open to close, pivoting spring-loaded legrest that is pinch-resistant, under-mount shelf for the optional rechargeable battery pack, ComfortCore seat, padded outside arms and back. Training sheet warranty: lifetime on parts, mechanism and frame; 3 years seat cushion; 1 year fabric, leather and labor." },
+        { "q": "Skill practice (any mechanism)", "a": "With your manager: name the standard features; name this mechanism's features; explain how it differs from the closest alternative (e.g. glider vs rocker); give the benefits of owning it; say who you'd recommend it to and why." }
+      ],
+      "source": "LZB 1-Pager Training: Recliners Glider; Motion Reclina-Way; Motion La-Z-Time; Motion duo"
+    },
+    {
+      "id": "frame-materials",
+      "title": "How the frame is built (hardwood, OSB, joinery)",
+      "provenance": "lzb-training",
+      "asOf": "training sheet",
+      "items": [
+        { "q": "Solid hardwood", "a": "Used in every weight-bearing area of the recliner frame: chair base, seat box and rocker cams. Hardwood (maple, oak) is denser and resists breakage; softwood (pine, spruce) is more prone to warping and cracking." },
+        { "q": "OSB (oriented strand board)", "a": "Used for shaping and styling in non-weight-bearing areas. Consistent, won't warp or crack, holds glue and fasteners very well, strong for its weight, and engineered to La-Z-Boy's spec. Tests show it equals or beats plywood. Complements frames use Super Struct, a higher-density OSB made only for La-Z-Boy." },
+        { "q": "Mortise-and-tenon joinery", "a": "A peg (tenon) glued into a slot (mortise). Used on all bases, rocker cams and seat boxes." },
+        { "q": "Lap-joint technology", "a": "OSB pieces are cut to overlap and are glued along the rough OSB surface, which is far stronger than a butt joint, corner block or mitre. This is why the frame carries a limited lifetime warranty." },
+        { "q": "Sustainability talking point", "a": "OSB is made from fast-growing renewable wood. The sheet cites studies that wood manufacturing has lower emissions and waste than steel or concrete." }
+      ],
+      "source": "LZB Materials – Wood (La-Z-Boy Materials Basics)"
+    },
+    {
+      "id": "bucket-seats",
+      "title": "Bucket seat constructions",
+      "provenance": "lzb-training",
+      "asOf": "April 2026 price book pages in the training binder",
+      "note": "Which construction a style uses is in its price book page. This card only explains the names.",
+      "items": [
+        { "q": "Original Bucket", "a": "Thin wedge-shaped foam fillers at the seat sides give a soft bucket shape." },
+        { "q": "Sculpted Bucket", "a": "Top and bottom foam fillers create a deep sculpted seat; the top fillers stop short of the seat front. On 440/444 the top wedge fillers are firmer 36 lb foam for more support." },
+        { "q": "Hybrid Bucket", "a": "27 lb top fillers that run to the front of the seat over 36 lb bottom fillers. The 440/444 Hybrid puts 36 lb wedge fillers on a contour-cut foam core." },
+        { "q": "Foam densities in these builds", "a": "Core 27 lb / 1.8 density or 36 lb / 2.5 density; topper 12 lb / 1.1; fillers 36 lb / 2.5; side fillers 27 lb / 1.8 or 36 lb / 2.5. Higher density = firmer and longer-lasting." }
+      ],
+      "source": "Bucket Seat Constructions page (April 2026 Price Book, as reproduced in the Specialty Fabrics & Reference Tables binder)"
+    },
+    {
+      "id": "leather-selling",
+      "title": "Selling leather: facts, types and objections",
+      "provenance": "lzb-training",
+      "asOf": "training deck",
+      "note": "The lifespan figures are the training deck's averages, not a warranty. Say 'on average' when you use them.",
+      "items": [
+        { "q": "Authentic (aniline-dyed)", "a": "Transparent dyes show natural marks (wrinkles, scars, brands) and colour variation, which are signs of quality. A protective topcoat keeps that character. Pieces blend but will not match exactly." },
+        { "q": "Performance (protected)", "a": "Embossing, corrective finishing and protective coatings give an even colour and better soil resistance." },
+        { "q": "Nubuck", "a": "Transparent dyes give subtle variation without hiding the hide's natural character." },
+        { "q": "Aniline is a dye, not a leather", "a": "Top-grain leather is drum-dyed through with a translucent dye, so it keeps its natural surface, softens and develops a patina." },
+        { "q": "'It won't last'", "a": "The deck's average: a fabric sofa lasts about 7–10 years; a leather sofa about 28 years or more, depending on care. Leather resists rips, tears and blunt punctures (not sharp ones) and ages well." },
+        { "q": "'It's hot in summer and cold in winter'", "a": "Leather breathes and takes on the room's temperature: a 68°F house feels cooler, 72°F warmer. Keep it away from fireplaces and direct heat." },
+        { "q": "'I have pets / allergies'", "a": "Dust and allergens wipe off, and topcoated leather resists many stains. Pets that scratch, nest or chew heavily will damage any upholstery." },
+        { "q": "Body impressions", "a": "Seats and backs can show impressions from stretching. That is normal and not a defect." },
+        { "q": "Crypton leather", "a": "Full-aniline leather with Crypton chemistry built into the final topcoat: stain-, water- and bacteria-resistant, bleach-cleanable, same look and feel. Unlike a spray-on treatment it doesn't wear off (unless the finish is sanded)." },
+        { "q": "Antimicrobial leather", "a": "Silver is added to the topcoat to inhibit odour, mould and mildew. It doesn't wear off with normal use or cleaning." },
+        { "q": "Leather tiers", "a": "First tier (LM, e.g. 724 Trouper in LB1727): 100% top-grain leather where you sit, urethane match elsewhere, limited colours married to certain styles. Middle tier, Custom Leather Match (LM: BL9810 Cozy, BL2117 Majestic). Top tier, Custom Plus (LL): 100% top-grain leather all over, available on most styles. LM = leather match, LL = full leather." },
+        { "q": "Leather care", "a": "Dust and vacuum often; wipe weekly with a soft cloth dampened with distilled water. Blot spills, don't rub. Clean with a foam of half mild soap and half distilled water, then blot off residue. Keep at least 12\" from radiators and heat; avoid long direct sun." }
+      ],
+      "source": "La-Z-Boy Leathers (training deck); Tiers page in the Styles, Collections & Product Guides binder"
+    },
+    {
+      "id": "leather-ordering",
+      "title": "Ordering leather and faux leather: cushions and pillows",
+      "provenance": "lzb-training",
+      "asOf": "merchandising guide",
+      "items": [
+        { "q": "Cushion underside on BU, UE, RL, LM and LL", "a": "On stationary sofas, loveseats, chairs, sleepers and sectionals in these cap codes the seat cushion is not the same material on both sides. The underside is a cream or black cover with a rubber finish that helps stop the cushion sliding. Tell the customer, so they don't expect a flippable cushion." },
+        { "q": "Accent pillows on leather and faux leather", "a": "Pillows are not available in LL, LS, LM, RL, BU or UE cap codes. To get accent pillows, order the P1 option with an eligible fabric (not BU or UE). No P1 = no pillows ship. Custom pillows are complimentary." },
+        { "q": "Status words on style pages", "a": "NEW: new to the line, first ship dates vary. DISC: being discontinued, no orders after the last acknowledgement date. PHASE OUT (WQL): still orderable while quantities last; a Select cover being phased out shows (WQL) after its number." }
+      ],
+      "source": "Leather & Faux Leather Ordering sheet; Pillow Information & Status page (April 2026 Price Book, in the training binders)"
+    },
+    {
+      "id": "fabric-tech",
+      "title": "Fabric technologies: iClean, Conserve, antimicrobial, bleach cleanable",
+      "provenance": "lzb-training",
+      "asOf": "training binder",
+      "note": "Every iClean cover name starts with 'i-'. Warranty terms here are as the training sheets state them; the current price book decides.",
+      "items": [
+        { "q": "What iClean is", "a": "The whole bolt of fabric is immersed in stain-resistant solution, so every fibre is treated, not just sprayed after upholstering. Spills bead up and blot off with a paper towel. Soft hand, durable micro-denier yarns. C6 chemistry, no formaldehyde, no flame retardants, no PFOA/PFOS. Exclusive to La-Z-Boy." },
+        { "q": "iClean warranty", "a": "3 years for listed stains; the standard 1 year for nap loss, seam failure and fabric separation; 1 year labour. Void if an aftermarket fabric treatment is applied." },
+        { "q": "Covered stains", "a": "Beer, chocolate syrup, coffee, washable marker, dirt, ice cream, jelly, juices, ketchup, milk, salsa, soda, tea, urine, wine." },
+        { "q": "Not covered", "a": "Oil-based (salad dressing, lotion), wax-based (candle wax, crayon), ink, mustard. The scanned sheet also lists sunscreen and blood." },
+        { "q": "How to clean an iClean spill", "a": "Liquids: blot right away with a white cloth. Solids: lift off with a butter knife first. Then clean in gentle circles with a white cloth dipped in 1 tsp liquid detergent per 16 oz water, wipe off soap with a damp cloth, and don't over-wet. Brush pile fabrics with a soft non-metal brush. If it remains, repeat with a fabric and upholstery cleaner. Never remove and launder cushion covers." },
+        { "q": "iClean stain claim (dealer, through ASAP)", "a": "Within year 1: dealer cleans; problem 'iCLEAN STAIN', labour 'CLEANED COVER 1/4 HOUR'. Years 1–3 part replacement: same problem code and send a 20\" × 20\" sample of the stained area to La-Z-Boy Fabric Quality for reimbursement." },
+        { "q": "Conserve", "a": "Exclusive La-Z-Boy fabrics with 34–40% recycled water-bottle content (30% is the minimum to count as sustainable), with traceable yarns. Roughly 50 bottles in a chair, 80 in a loveseat, 110 in a sofa. The training sheet says Conserve fabrics also have iClean and a 3-year warranty." },
+        { "q": "Antimicrobial fabric", "a": "Silver cured into the fabric inhibits mould, mildew and odour-causing bacteria and won't wash out. It does not protect people from viruses or airborne germs. Antimicrobial with iClean gets 3 years; without iClean, the standard 1-year fabric warranty." },
+        { "q": "Bleach cleanable and pet friendly", "a": "Bleach-cleanable fabrics (W*B) withstand diluted bleach for tough stains. Pet-friendly fabrics are tested to simulate pet scratches and wear and include iClean." },
+        { "q": "GREENGUARD Gold", "a": "La-Z-Boy-branded upholstery is GREENGUARD Gold certified for low chemical emissions, which supports cleaner indoor air." }
+      ],
+      "source": "Specialty Fabrics, Bleach Cleanable, i-clean, iClean warranty and cleaning chart, Conserve & iClean, Antimicrobial and GREENGUARD pages (Styles, Collections & Product Guides binder)"
+    },
+    {
+      "id": "complements",
+      "title": "Designer's Choice and Complements: prefixes and warranty",
+      "provenance": "lzb-training",
+      "asOf": "training binder",
+      "items": [
+        { "q": "What Complements are", "a": "Distinctive chairs and ottomans that coordinate with the main upholstery line or stand alone: stationary, swivel, swivel rocker, swivel glider chairs and ottomans." },
+        { "q": "Prefixes", "a": "Premier swivel rocker 205, hi-leg swivel 210, swivel chair 215, swivel glider 225, stationary chair 235, ottoman 024, press-back recline chair 265, ottoman 245." },
+        { "q": "Swivel base", "a": "Only pie-shaped engineered-hardwood swivel bases (no metal spider bases) with a full-race ball bearing for smooth, quiet 360° motion." },
+        { "q": "Seat upgrades", "a": "TF: TEMPUR Response memory foam seat on selected styles (028, 255, P25, 265, 295, 29U, P29). Z6: ComfortCore with Contour Cushion on selected styles (210, 215, 225, 235). Check the merchandising guide per style." },
+        { "q": "Warranty (as the binder states it)", "a": "Lifetime on mechanisms, frames and springs; 5 years on the frame of chairs with exposed wood frames; 1 year on show wood (e.g. 423 Eldorado); seat foam 1 year regular, 3 years ComfortCore (limited styles), 3 years TF, 5 years Z5 TEMPUR; 1 year fabric and leather." }
+      ],
+      "source": "La-Z-Boy Designers Choice / Complements pages (Styles, Collections & Product Guides binder)"
+    },
+    {
+      "id": "h2-container-direct",
+      "title": "Canada-only container-direct chairs (H2 / Nordic)",
+      "provenance": "lzb-canada",
+      "asOf": "2024",
+      "note": "A 2024 Canada-only container-direct program. Prices in the source list are left out. The binder notes the warranty was 'pending from LZB HQ' at the time, so confirm warranty and whether a code is still orderable before promising anything.",
+      "items": [
+        { "q": "Who makes them", "a": "H2 Seating (Norway): laminated bent-wood bases, NORSIT cold-cure moulded foam (about 3.5 lb/ft³) over an ergonomic steel frame. Top-grain, protected (pigmented) leather all around." },
+        { "q": "Pedestal reclining chair & ottoman (726)", "a": "726-90 Otra (articulating headrest), 726-91 Rena (articulating headrest), 726-92 Aura (telescopic headrest); each in S, M or L, e.g. 726-92M. Listed cover DL6567 Utholde leather. Weight tested 265 lb, 360° swivel, adjustable friction headrest, set-and-forget tension knob, layered veneer rubberwood base." },
+        { "q": "Swivel glider program (717 / 77U / 77P)", "a": "Styles 96 Namsen, 97 Benga, 98 Tya, 99 Muru in Standard or Large (e.g. 717-97S, 77U-99L). 717 = manual swivel glider; 77U = power with power headrest; 77P = power with manual headrest, which does not include the rechargeable lithium battery." },
+        { "q": "Power glider features", "a": "Weight tested 265 lb, cold-cured 3.7 density foam, steel back frame, padded footrest, about 5 seconds to full recline, Leggett & Platt mechanism, lithium-ion battery (about 45 minutes to full charge, about 340 cycles), 185° swivel with a stop, glide lock lever at the lower outside back, friction and telescopic headrest, tool-free removable back." }
+      ],
+      "source": "A. Pedestal and Swivel Chair PK Sept 2024; H2 retails sheet (codes only); Nordic and H2 Seating pages (Styles, Collections & Product Guides binder)"
+    },
+    {
+      "id": "international-canada-2025",
+      "title": "International Collection (Canada), Summer/Fall 2025",
+      "provenance": "lzb-canada",
+      "asOf": "2025-06",
+      "note": "Plant 068 styles with T and P prefixes that are not in the 2026 style index. This is last year's catalog: confirm in the current price book before offering. Dimensions are in centimetres, as printed.",
+      "items": [
+        { "q": "247 Harmony", "a": "10T247 rocking recliner, 16T247 wall recliner (107 H × 79 W × 94 D cm); T32247 wall reclining loveseat (145 W); T33247 wall reclining sofa (206 W)." },
+        { "q": "360 Ethan", "a": "10T360 rocker, 16T360 wall recliner, 16P360 power wall, 1PT360 power rocker (107 × 84 × 94 cm); T32360 / P32360 loveseat (147 W); T33360 / P33360 sofa and T35360 sofa with table (208 W)." },
+        { "q": "442 Carson (power modular, power headrest)", "a": "7HS442 sofa (224 W), 7HL442 loveseat (170 W), 7HR442 chair (99 W), 7AH442 / 7BH442 left / right arm power recliner (112 W), 7NC442 corner (171 × 150 cm), 7MT442 armless middle and 7ST442 power armless middle (86 W), LCW442 console with wireless charging (38 W), 24T442 ottoman. 84 cm high, 107 cm deep." },
+        { "q": "520 Norman", "a": "10T520 Reclina-Rocker, 16T520 Reclina-Way, RHT520 Reclina-Way rocker with adjustable headrest, 1PT520 power Reclina-Rocker (104 × 76 × 91 cm). Arm and base options GM, MB, SA; finishes include Washed Oak (068)." },
+        { "q": "556 Walker", "a": "10T556 rocker, 16T556 wall recliner, 1PT556 power rocker (112 × 94 × 99 cm); T32556 / T33556 wall reclining loveseat / sofa; 80T / 82T / 81T556 reclining sofa / loveseat / chair and 80P / 82P / 81P556 power versions." },
+        { "q": "744 Forum", "a": "10T744 rocker, 16T744 wall recliner (112 × 81 × 102 cm), 1PT744 power rocker, 16P744 PowerReclineXRw; T32744 loveseat, T33744 sofa, T39744 loveseat with console." },
+        { "q": "Finishes and options", "a": "Brown Mahogany 007 standard; Coffee 021 and Black 160 optional. Options shown include ES, H1/H3/H6, L1/L3/L6, LS, SW, FS, HB (+1.5\" seat height), HW, LT, RW, W2, 2E, 2W, 1H/3H/6H, CS contrast stitching (3X oyster, 5X black, 6X tan, 7X brown)." }
+      ],
+      "source": "2025 Summer-Fall International Product Catalog – Canada (© 2025 La-Z-Boy, 06/2025)"
+    }
+  ]
+}
